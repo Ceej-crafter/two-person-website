@@ -1,19 +1,108 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Coming soon</title>
-  <style>
-    body { font-family: -apple-system, system-ui, sans-serif; display: grid;
-           place-items: center; min-height: 100vh; margin: 0; color: #333; }
-    main { text-align: center; }
-  </style>
-</head>
-<body>
-  <main>
-    <h1>Site under construction</h1>
-    <p>Built by two people and their AIs.</p>
-  </main>
-</body>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f7f3ec">
+    <title>Grauer Grounds | Coffee for the school run</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="Grauer Grounds home">
+        <span class="brand-mark" aria-hidden="true"><span></span></span>
+        <span>Grauer Grounds<span class="brand-small">COFFEE FOR THE SCHOOL RUN</span></span>
+      </a>
+      <div class="header-note"><span class="open-dot"></span> Morning pickup</div>
+    </header>
+
+    <main class="page-shell">
+      <section class="intro" aria-labelledby="page-title">
+        <p class="eyebrow">Order ahead</p>
+        <h1 id="page-title">Coffee for<br><em>the school run.</em></h1>
+        <p class="intro-copy">Choose your coffee and we’ll have it ready for pickup. Pay when you collect it.</p>
+        <div class="welcome-note">
+          <span class="price-mark" aria-hidden="true">$</span>
+          <p><strong>$5 per cup</strong><br>No payment needed in the app.</p>
+        </div>
+        <p class="payment-note">Light or dark roast · Light, medium, or heavy cream</p>
+      </section>
+
+      <section class="order-panel" aria-labelledby="order-title">
+        <div class="panel-heading">
+          <div><p class="eyebrow">Ready when you are</p><h2 id="order-title">Order coffee</h2></div>
+        </div>
+        <form id="order-form">
+          <label class="field-label" for="name">Name <span class="required">*</span></label>
+          <input class="text-input" id="name" name="name" maxlength="50" autocomplete="given-name" placeholder="Name for pickup" required>
+
+          <fieldset class="choice-group">
+            <legend class="field-label">Choose your roast <span class="required">*</span></legend>
+            <div class="choice-grid roast-grid">
+              <label class="choice-card selected"><input type="radio" name="roast" value="light" checked><span class="choice-icon roast-light" aria-hidden="true">◒</span><span><strong>Light roast</strong><small>Milder taste</small></span><span class="radio-dot"></span></label>
+              <label class="choice-card"><input type="radio" name="roast" value="dark"><span class="choice-icon roast-dark" aria-hidden="true">◕</span><span><strong>Dark roast</strong><small>Richer taste</small></span><span class="radio-dot"></span></label>
+            </div>
+          </fieldset>
+
+          <fieldset class="choice-group cream-group">
+            <legend class="field-label">How much cream?</legend>
+            <div class="cream-options">
+              <label class="cream-option"><input type="radio" name="cream" value="light" required><span class="cream-cup cream-light" aria-hidden="true"></span><span>Light</span></label>
+              <label class="cream-option"><input type="radio" name="cream" value="medium"><span class="cream-cup cream-medium" aria-hidden="true"></span><span>Medium</span></label>
+              <label class="cream-option"><input type="radio" name="cream" value="heavy"><span class="cream-cup cream-heavy" aria-hidden="true"></span><span>Heavy</span></label>
+              <label class="cream-option"><input type="radio" name="cream" value="none"><span class="cream-cup cream-none" aria-hidden="true"></span><span>None</span></label>
+            </div>
+          </fieldset>
+
+          <div class="field-row arrival-row">
+            <label class="field-block"><span class="field-label">Typical arrival time</span>
+              <span class="select-wrap"><select name="arrivalTime" id="arrival-time"><option value="">Choose a time</option></select></span>
+            </label>
+            <label class="field-block"><span class="field-label">Cups</span>
+              <span class="select-wrap"><select name="quantity" id="quantity" aria-label="Number of cups"><option value="1">1 cup</option><option value="2">2 cups</option><option value="3">3 cups</option><option value="4">4 cups</option></select></span>
+            </label>
+          </div>
+
+          <p class="price-summary" id="price-summary" aria-live="polite">$5 per cup · Total $5</p>
+
+          <label class="field-label notes-label" for="notes">Extra notes</label>
+          <textarea class="text-input notes-input" id="notes" name="notes" maxlength="300" rows="3" placeholder="Anything else we should know?"></textarea>
+          <p class="notes-count" id="notes-count">0 / 300</p>
+
+          <div class="car-details">
+            <div class="section-rule"><span>Pickup vehicle</span></div>
+            <div class="field-row">
+              <label class="field-block"><span class="field-label">Vehicle type</span>
+                <span class="select-wrap"><select name="vehicle" id="vehicle"><option value="">Choose type</option><option>Sedan</option><option>SUV</option><option>Minivan</option><option>Truck</option><option>Hatchback</option><option>Other</option></select></span>
+              </label>
+              <label class="field-block"><span class="field-label">Vehicle color</span>
+                <span class="select-wrap"><select name="color" id="color"><option value="">Choose color</option><option>Black</option><option>White</option><option>Gray</option><option>Silver</option><option>Blue</option><option>Red</option><option>Green</option><option>Brown</option><option>Beige</option><option>Other</option></select></span>
+              </label>
+            </div>
+          </div>
+
+          <p class="form-error" id="form-error" role="alert" hidden></p>
+          <button class="primary-button" type="submit"><span>Place order · $5</span><span aria-hidden="true">↗</span></button>
+          <p class="form-footnote">Pay at pickup. No payment is collected here.</p>
+        </form>
+
+        <section class="success-view" id="success-view" hidden aria-live="polite">
+          <div class="success-icon" aria-hidden="true">✓</div>
+          <p class="eyebrow">We’ve got it</p>
+          <h2>You’re all set, <span id="success-name"></span>.</h2>
+          <p class="success-copy">We’ve sent your order to the counter. Pay when you pick it up.</p>
+          <div class="order-summary" id="order-summary"></div>
+          <div class="arrival-callout" id="arrival-callout">
+            <div><strong>Here already?</strong><span>Give us a heads-up and we’ll see you on the staff board.</span></div>
+            <button class="arrival-button" id="arrived-button" type="button">I’m here</button>
+          </div>
+          <p class="arrival-result" id="arrival-result" role="status" hidden></p>
+          <button class="text-button" id="new-order" type="button">Place another order</button>
+        </section>
+      </section>
+    </main>
+
+    <footer class="site-footer"><span>Grauer Grounds</span><span>Questions? Ask us at pickup.</span><a href="/staff">Staff sign in</a></footer>
+  </body>
 </html>

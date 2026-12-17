@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f7f3ec">
+    <title>Staff board | Grauer Grounds</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/staff.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="Grauer Grounds home"><span class="brand-mark" aria-hidden="true"><span></span></span><span>Grauer Grounds<span class="brand-small">COFFEE FOR THE SCHOOL RUN</span></span></a>
+      <a class="header-note" href="/">← Back to ordering</a>
+    </header>
+    <main class="staff-shell">
+      <div class="staff-intro"><div><p class="eyebrow">Good morning, team</p><h1>Pickup board</h1><p>Orders refresh automatically. Arrivals rise to the top.</p></div><span class="open-dot" aria-label="Live board"></span></div>
+      <form class="staff-gate" id="staff-form">
+        <label class="field-block"><span class="field-label">Staff PIN</span><input class="text-input" id="staff-pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Enter staff PIN" required></label>
+        <button type="submit">Open board</button>
+      </form>
+      <p class="staff-error" id="staff-error" role="alert" hidden></p>
+      <section id="board" hidden>
+        <section class="daily-sales" aria-label="Daily pickup sales">
+          <div class="daily-sales-top">
+            <div><p class="eyebrow">Picked-up sales</p><h2 id="sales-total">$0.00</h2><p class="sales-caption" id="sales-caption">Today</p></div>
+            <label class="sales-date-label" for="sales-date">View day<input class="text-input" id="sales-date" type="date"></label>
+          </div>
+          <div class="sales-breakdown"><span><strong id="sales-orders">0</strong> orders</span><span><strong id="sales-cups">0</strong> cups</span><span>$5 per cup · marked picked up</span></div>
+        </section>
+        <div class="board-tools"><p id="order-count">Loading orders…</p><span class="refresh-status" id="refresh-status">Connecting…</span></div>
+        <div class="order-list" id="order-list"></div>
+      </section>
+    </main>
+    <footer class="site-footer"><span>Grauer Grounds</span><span>Staff pickup board</span><a href="/">Customer order page</a></footer>
+  </body>
+</html>

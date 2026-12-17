@@ -13,12 +13,9 @@ Statuses: ready | in progress | done | blocked.
 
 ## Tasks
 
-### Task: (example — replace with the first real task)
-- Status: ready
-- Owner:
-- Files:
-- Done when:
-
 ## Done
 
-<!-- Move finished tasks here with a date. -->
+### 2026-12-16 — Move Grauer Grounds into the site and expand pickup flow
+- Owner: Codex
+- Files: index.html, styles.css, app.js, staff.html, staff.js, server.js, README.md, .gitignore, PLAN.md, KNOWLEDGE.md, LOG-codex.md
+- Result: moved the app into the repository root; added 8:10–8:40 AM choices, unselected cream controls, order notes, larger text, and date-selectable pickup sales totals.
