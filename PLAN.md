@@ -24,3 +24,8 @@ Statuses: ready | in progress | done | blocked.
 - Owner: Codex
 - Files: index.html, styles.css, staff.html, server.js, PLAN.md, KNOWLEDGE.md, LOG-codex.md
 - Result: applied a named font pair, exact warm color tokens, an asymmetric layout, credited pour-over photography, and restrained motion with reduced-motion support while preserving order behavior.
+
+### 2026-12-17 — Add order shortcuts and refresh the cream controls
+- Owner: Codex
+- Files: index.html, styles.css, PLAN.md, KNOWLEDGE.md, LOG-codex.md
+- Result: added a jump-to-order link, full-name autofill and an announced notes counter; reordered cream choices from none to heavy, replaced the cup marks with drop icons, and tried a rounded double-outline control style.

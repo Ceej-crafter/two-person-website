@@ -27,6 +27,7 @@
         <div class="welcome-note">
           <p><strong>$5 per cup</strong><span>Pay when you pick it up.</span></p>
         </div>
+        <a class="intro-order-link" href="#order-form">Start your order <span aria-hidden="true">↓</span></a>
         <figure class="coffee-photo">
           <img src="https://images.unsplash.com/photo-1780341219526-a1b2ff5bbfda?auto=format&amp;fit=crop&amp;fm=jpg&amp;ixlib=rb-4.1.0&amp;q=80&amp;w=1400" alt="Coffee grounds blooming in a pour-over dripper on a digital scale" width="1400" height="1867" fetchpriority="high">
           <figcaption>Photo by <a href="https://unsplash.com/photos/pour-over-coffee-brewing-on-a-digital-scale-lqb6W5RHgyU">Ryan Spaulding</a> on <a href="https://unsplash.com/license">Unsplash</a></figcaption>
@@ -37,7 +38,7 @@
         <div class="panel-heading"><h2 id="order-title">Your order</h2><p>$5 each</p></div>
         <form id="order-form">
           <label class="field-label" for="name">Name <span class="required">*</span></label>
-          <input class="text-input" id="name" name="name" maxlength="50" autocomplete="given-name" placeholder="Name for pickup" required>
+          <input class="text-input" id="name" name="name" maxlength="50" autocomplete="name" placeholder="Name for pickup" required>
 
           <fieldset class="choice-group">
             <legend class="field-label">Choose your roast <span class="required">*</span></legend>
@@ -50,10 +51,10 @@
           <fieldset class="choice-group cream-group">
             <legend class="field-label">How much cream?</legend>
             <div class="cream-options">
-              <label class="cream-option"><input type="radio" name="cream" value="light" required><span class="cream-cup cream-light" aria-hidden="true"></span><span>Light</span></label>
-              <label class="cream-option"><input type="radio" name="cream" value="medium"><span class="cream-cup cream-medium" aria-hidden="true"></span><span>Medium</span></label>
-              <label class="cream-option"><input type="radio" name="cream" value="heavy"><span class="cream-cup cream-heavy" aria-hidden="true"></span><span>Heavy</span></label>
-              <label class="cream-option"><input type="radio" name="cream" value="none"><span class="cream-cup cream-none" aria-hidden="true"></span><span>None</span></label>
+              <label class="cream-option"><input type="radio" name="cream" value="none" required><span class="cream-icon cream-icon-none" aria-hidden="true"><i></i></span><span>None</span></label>
+              <label class="cream-option"><input type="radio" name="cream" value="light"><span class="cream-icon cream-icon-light" aria-hidden="true"><i></i></span><span>Light</span></label>
+              <label class="cream-option"><input type="radio" name="cream" value="medium"><span class="cream-icon cream-icon-medium" aria-hidden="true"><i></i><i></i></span><span>Medium</span></label>
+              <label class="cream-option"><input type="radio" name="cream" value="heavy"><span class="cream-icon cream-icon-heavy" aria-hidden="true"><i></i><i></i><i></i></span><span>Heavy</span></label>
             </div>
           </fieldset>
 
@@ -70,7 +71,7 @@
 
           <label class="field-label notes-label" for="notes">Extra notes</label>
           <textarea class="text-input notes-input" id="notes" name="notes" maxlength="300" rows="3" placeholder="Anything else we should know?"></textarea>
-          <p class="notes-count" id="notes-count">0 / 300</p>
+          <p class="notes-count" id="notes-count" aria-live="polite" aria-atomic="true">0 / 300</p>
 
           <div class="car-details">
             <div class="section-rule"><span>Pickup vehicle</span></div>

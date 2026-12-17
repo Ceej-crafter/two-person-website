@@ -8,6 +8,7 @@ Prune only with owner approval.
 <!-- date — decision — why -->
 
 - 2026-12-17 — Grauer Grounds uses Cormorant Garamond for display text and DM Sans for interface text, with a paper/off-white/hazelnut palette. Keep the credited Unsplash pour-over image, asymmetric desktop grid, and reduced-motion support as part of the visual system.
+- 2026-12-17 — Keep cream options in intensity order (None, Light, Medium, Heavy) with one to three drop marks for increasing cream. The intro's “Start your order” anchor jumps past the photo to the form on narrow screens.
 
 ## Gotchas and lessons
 

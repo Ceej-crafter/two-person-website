@@ -8,4 +8,6 @@
 ## 2026-12-17
 - Did: Restyled the customer and staff pages with a named font pair, off-white and hazelnut tokens, an asymmetric layout, credited pour-over photography, and reduced-motion support. Updated the intro to explain that the coffee is brewed by pour-over.
 - Checked: Node syntax checks and `git diff --check` passed. The 417 px and 1280 px customer previews were reviewed; the credited image loads with the grounds and scale visible, cream starts unselected, and arrival choices run from 8:10–8:40 AM. Hermes did not start its coding pass, so the same bounded brief was completed directly.
+- Did: Added a jump-to-order shortcut, full-name autofill, and a live character counter. Changed the cream choices to None, Light, Medium, Heavy with drop icons and applied a more rounded, double-outline style to the order controls.
+- Checked: Node syntax checks and `git diff --check` passed. The browser preview at 417 px and 1280 px showed the new style and order; the shortcut scrolls the form below the sticky header, and no cream option is preselected.
 - Next: Choose and configure a hosted backend before making shared ordering live; the current project deployment is static GitHub Pages.
