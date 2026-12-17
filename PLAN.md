@@ -19,3 +19,8 @@ Statuses: ready | in progress | done | blocked.
 - Owner: Codex
 - Files: index.html, styles.css, app.js, staff.html, staff.js, server.js, README.md, .gitignore, PLAN.md, KNOWLEDGE.md, LOG-codex.md
 - Result: moved the app into the repository root; added 8:10–8:40 AM choices, unselected cream controls, order notes, larger text, and date-selectable pickup sales totals.
+
+### 2026-12-17 — Apply the anti-slop visual guide
+- Owner: Codex
+- Files: index.html, styles.css, staff.html, server.js, PLAN.md, KNOWLEDGE.md, LOG-codex.md
+- Result: applied a named font pair, exact warm color tokens, an asymmetric layout, credited pour-over photography, and restrained motion with reduced-motion support while preserving order behavior.

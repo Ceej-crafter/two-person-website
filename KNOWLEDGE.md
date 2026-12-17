@@ -7,6 +7,8 @@ Prune only with owner approval.
 
 <!-- date — decision — why -->
 
+- 2026-12-17 — Grauer Grounds uses Cormorant Garamond for display text and DM Sans for interface text, with a paper/off-white/hazelnut palette. Keep the credited Unsplash pour-over image, asymmetric desktop grid, and reduced-motion support as part of the visual system.
+
 ## Gotchas and lessons
 
 <!-- date — what bit us, what to do instead -->
@@ -16,4 +18,5 @@ Prune only with owner approval.
 <!-- OS, tools, versions, commands that work here -->
 
 - 2026-12-16 — Grauer Grounds runs locally with `STAFF_PIN` set in the environment; orders persist in `data/orders.json`, which must stay out of Git. GitHub Pages only serves the static UI; shared order submission and staff sales require a hosted API and database.
+- 2026-12-17 — The customer page loads its credited photo from Unsplash and its Cormorant Garamond/DM Sans fonts from Google Fonts. `server.js` CSP allows those hosts; preserve those allowances if the asset hosts change.
 - 2026-12-16 — Typical arrival choices are 8:10–8:40 AM in five-minute steps. Cream starts unselected and must be chosen. Daily pickup sales use the server-recorded `completedAt` date in the staff browser's local timezone and count $5 per cup after staff marks it picked up.

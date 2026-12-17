@@ -3,36 +3,38 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f7f3ec">
+    <meta name="theme-color" content="#f4efe7">
     <title>Grauer Grounds | Coffee for the school run</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/styles.css">
     <script src="/app.js" defer></script>
   </head>
   <body>
     <header class="site-header">
       <a class="brand" href="/" aria-label="Grauer Grounds home">
-        <span class="brand-mark" aria-hidden="true"><span></span></span>
         <span>Grauer Grounds<span class="brand-small">COFFEE FOR THE SCHOOL RUN</span></span>
       </a>
-      <div class="header-note"><span class="open-dot"></span> Morning pickup</div>
+      <div class="header-note">ORDER AHEAD <span aria-hidden="true">·</span> PAY AT PICKUP</div>
     </header>
 
     <main class="page-shell">
       <section class="intro" aria-labelledby="page-title">
         <p class="eyebrow">Order ahead</p>
         <h1 id="page-title">Coffee for<br><em>the school run.</em></h1>
-        <p class="intro-copy">Choose your coffee and we’ll have it ready for pickup. Pay when you collect it.</p>
+        <p class="intro-copy">We brew each cup by pour-over, with your choice of roast and cream. Place your order ahead and pay at pickup.</p>
         <div class="welcome-note">
-          <span class="price-mark" aria-hidden="true">$</span>
-          <p><strong>$5 per cup</strong><br>No payment needed in the app.</p>
+          <p><strong>$5 per cup</strong><span>Pay when you pick it up.</span></p>
         </div>
-        <p class="payment-note">Light or dark roast · Light, medium, or heavy cream</p>
+        <figure class="coffee-photo">
+          <img src="https://images.unsplash.com/photo-1780341219526-a1b2ff5bbfda?auto=format&amp;fit=crop&amp;fm=jpg&amp;ixlib=rb-4.1.0&amp;q=80&amp;w=1400" alt="Coffee grounds blooming in a pour-over dripper on a digital scale" width="1400" height="1867" fetchpriority="high">
+          <figcaption>Photo by <a href="https://unsplash.com/photos/pour-over-coffee-brewing-on-a-digital-scale-lqb6W5RHgyU">Ryan Spaulding</a> on <a href="https://unsplash.com/license">Unsplash</a></figcaption>
+        </figure>
       </section>
 
       <section class="order-panel" aria-labelledby="order-title">
-        <div class="panel-heading">
-          <div><p class="eyebrow">Ready when you are</p><h2 id="order-title">Order coffee</h2></div>
-        </div>
+        <div class="panel-heading"><h2 id="order-title">Your order</h2><p>$5 each</p></div>
         <form id="order-form">
           <label class="field-label" for="name">Name <span class="required">*</span></label>
           <input class="text-input" id="name" name="name" maxlength="50" autocomplete="given-name" placeholder="Name for pickup" required>
