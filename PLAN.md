@@ -29,3 +29,8 @@ Statuses: ready | in progress | done | blocked.
 - Owner: Codex
 - Files: index.html, styles.css, PLAN.md, KNOWLEDGE.md, LOG-codex.md
 - Result: added a jump-to-order link, full-name autofill and an announced notes counter; reordered cream choices from none to heavy, replaced the cup marks with drop icons, and tried a rounded double-outline control style.
+
+### 2026-12-17 — Update drop-off messaging and add school coffee branding
+- Owner: Codex
+- Files: index.html, staff.html, styles.css, server.js, assets/grauer-school-logo.jpg, PLAN.md, KNOWLEDGE.md, LOG-codex.md
+- Result: changed the main heading to “Convenient Coffee,” explained drop-off-line delivery, and paired the supplied school emblem with a separate coffee-cup mark in both headers.

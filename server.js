@@ -154,6 +154,7 @@ const publicFiles = {
   '/index.html': ['index.html', 'text/html; charset=utf-8'],
   '/staff': ['staff.html', 'text/html; charset=utf-8'],
   '/staff.html': ['staff.html', 'text/html; charset=utf-8'],
+  '/assets/grauer-school-logo.jpg': ['assets/grauer-school-logo.jpg', 'image/jpeg'],
   '/styles.css': ['styles.css', 'text/css; charset=utf-8'],
   '/app.js': ['app.js', 'text/javascript; charset=utf-8'],
   '/staff.js': ['staff.js', 'text/javascript; charset=utf-8'],

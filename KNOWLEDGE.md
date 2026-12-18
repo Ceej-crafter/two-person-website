@@ -9,6 +9,7 @@ Prune only with owner approval.
 
 - 2026-12-17 — Grauer Grounds uses Cormorant Garamond for display text and DM Sans for interface text, with a paper/off-white/hazelnut palette. Keep the credited Unsplash pour-over image, asymmetric desktop grid, and reduced-motion support as part of the visual system.
 - 2026-12-17 — Keep cream options in intensity order (None, Light, Medium, Heavy) with one to three drop marks for increasing cream. The intro's “Start your order” anchor jumps past the photo to the form on narrow screens.
+- 2026-12-17 — Keep the supplied school seal recognizable and unchanged; use a separate steaming-cup badge to give Grauer Grounds a coffee identity. The JPEG is served from `assets/grauer-school-logo.jpg`.
 
 ## Gotchas and lessons
 
@@ -20,4 +21,5 @@ Prune only with owner approval.
 
 - 2026-12-16 — Grauer Grounds runs locally with `STAFF_PIN` set in the environment; orders persist in `data/orders.json`, which must stay out of Git. GitHub Pages only serves the static UI; shared order submission and staff sales require a hosted API and database.
 - 2026-12-17 — The customer page loads its credited photo from Unsplash and its Cormorant Garamond/DM Sans fonts from Google Fonts. `server.js` CSP allows those hosts; preserve those allowances if the asset hosts change.
+- 2026-12-17 — The Node preview serves only files listed in `server.js`'s `publicFiles` map. Add a route there when introducing a local static asset; GitHub Pages reads the asset path directly.
 - 2026-12-16 — Typical arrival choices are 8:10–8:40 AM in five-minute steps. Cream starts unselected and must be chosen. Daily pickup sales use the server-recorded `completedAt` date in the staff browser's local timezone and count $5 per cup after staff marks it picked up.
