@@ -34,3 +34,8 @@ Statuses: ready | in progress | done | blocked.
 - Owner: Codex
 - Files: index.html, staff.html, styles.css, server.js, assets/grauer-school-logo.jpg, PLAN.md, KNOWLEDGE.md, LOG-codex.md
 - Result: changed the main heading to “Convenient Coffee,” explained drop-off-line delivery, and paired the supplied school emblem with a separate coffee-cup mark in both headers.
+
+### 2026-12-17 — Shorten the phone order flow
+- Owner: Codex
+- Files: styles.css, PLAN.md, KNOWLEDGE.md, LOG-codex.md
+- Result: hid the decorative coffee photo at phone widths so the order form appears sooner; kept the photo visible on larger screens.
