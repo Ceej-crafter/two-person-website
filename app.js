@@ -8,6 +8,7 @@ const quantitySelect = document.querySelector('#quantity');
 const priceSummary = document.querySelector('#price-summary');
 const notesInput = document.querySelector('#notes');
 const notesCount = document.querySelector('#notes-count');
+const milkGroup = document.querySelector('#milk-group');
 let activeOrder = null;
 
 for (const time of ['8:10 AM', '8:15 AM', '8:20 AM', '8:25 AM', '8:30 AM', '8:35 AM', '8:40 AM']) {
@@ -24,6 +25,19 @@ function setSelectedCards() {
   });
 }
 
+function updateMilkChoice() {
+  const amount = form.querySelector('input[name="cream"]:checked')?.value;
+  const needsMilk = Boolean(amount && amount !== 'none');
+  milkGroup.hidden = !needsMilk;
+  milkGroup.disabled = !needsMilk;
+  milkGroup.querySelector('input').required = needsMilk;
+  if (!needsMilk) milkGroup.querySelectorAll('input').forEach((input) => { input.checked = false; });
+  setSelectedCards();
+}
+
+form.querySelectorAll('input[name="cream"]').forEach((input) => input.addEventListener('change', updateMilkChoice));
+updateMilkChoice();
+
 document.querySelectorAll('.choice-card input, .cream-option input').forEach((input) => {
   input.addEventListener('change', setSelectedCards);
 });
@@ -33,7 +47,7 @@ function escapeHtml(value) {
 }
 
 function coffeeLabel(order) {
-  const cream = order.cream === 'none' ? 'no cream' : `${order.cream} cream`;
+  const cream = order.cream === 'none' ? 'no milk or cream' : `${order.cream} ${order.milk === 'almond' ? 'almond milk' : order.milk === 'regular' ? 'regular milk' : 'cream'}`;
   return `${order.quantity} ${order.quantity === 1 ? 'cup' : 'cups'} · ${order.roast} roast · ${cream}`;
 }
 
@@ -118,7 +132,7 @@ arrivedButton.addEventListener('click', async () => {
 
 document.querySelector('#new-order').addEventListener('click', () => {
   form.reset();
-  setSelectedCards();
+  updateMilkChoice();
   notesCount.textContent = '0 / 300';
   form.hidden = false;
   document.querySelector('.panel-heading').hidden = false;

@@ -5,6 +5,9 @@ Prune only with owner approval.
 
 ## Decisions
 
+- 2026-12-19 — Cream amounts use three ascending bars. Regular or almond milk is required for nonzero amounts; older orders without a milk type remain readable.
+- 2026-12-19 — Earnings reflect orders marked picked up, grouped by the staff browser's local timezone. The tracker offers day, Monday-start week, month, and all-time views; totals are expected pickup sales, not payment receipts.
+
 <!-- date — decision — why -->
 
 - 2026-12-17 — Grauer Grounds uses Cormorant Garamond for display text and DM Sans for interface text, with a paper/off-white/hazelnut palette. Keep the credited Unsplash pour-over image, asymmetric desktop grid, and reduced-motion support as part of the visual system.

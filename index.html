@@ -53,12 +53,20 @@
           </fieldset>
 
           <fieldset class="choice-group cream-group">
-            <legend class="field-label">How much cream?</legend>
+            <legend class="field-label">How much milk or cream?</legend>
             <div class="cream-options">
-              <label class="cream-option"><input type="radio" name="cream" value="none" required><span class="cream-icon cream-icon-none" aria-hidden="true"><i></i></span><span>None</span></label>
-              <label class="cream-option"><input type="radio" name="cream" value="light"><span class="cream-icon cream-icon-light" aria-hidden="true"><i></i></span><span>Light</span></label>
-              <label class="cream-option"><input type="radio" name="cream" value="medium"><span class="cream-icon cream-icon-medium" aria-hidden="true"><i></i><i></i></span><span>Medium</span></label>
-              <label class="cream-option"><input type="radio" name="cream" value="heavy"><span class="cream-icon cream-icon-heavy" aria-hidden="true"><i></i><i></i><i></i></span><span>Heavy</span></label>
+              <label class="cream-option"><input type="radio" name="cream" value="none" required><span class="cream-level level-0" aria-hidden="true"><i></i><i></i><i></i></span><span>None</span></label>
+              <label class="cream-option"><input type="radio" name="cream" value="light"><span class="cream-level level-1" aria-hidden="true"><i></i><i></i><i></i></span><span>Light</span></label>
+              <label class="cream-option"><input type="radio" name="cream" value="medium"><span class="cream-level level-2" aria-hidden="true"><i></i><i></i><i></i></span><span>Medium</span></label>
+              <label class="cream-option"><input type="radio" name="cream" value="heavy"><span class="cream-level level-3" aria-hidden="true"><i></i><i></i><i></i></span><span>Heavy</span></label>
+            </div>
+          </fieldset>
+
+          <fieldset class="choice-group" id="milk-group" hidden disabled>
+            <legend class="field-label">Milk type</legend>
+            <div class="choice-grid">
+              <label class="choice-card"><input type="radio" name="milk" value="regular"><span><strong>Regular milk</strong><small> Dairy</small></span><span class="radio-dot"></span></label>
+              <label class="choice-card"><input type="radio" name="milk" value="almond"><span><strong>Almond milk</strong><small> Plant based</small></span><span class="radio-dot"></span></label>
             </div>
           </fieldset>
 

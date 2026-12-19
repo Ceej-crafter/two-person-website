@@ -10,6 +10,15 @@ const salesTotal = document.querySelector('#sales-total');
 const salesCaption = document.querySelector('#sales-caption');
 const salesOrders = document.querySelector('#sales-orders');
 const salesCups = document.querySelector('#sales-cups');
+const salesAverage = document.querySelector('#sales-average');
+const periodNav = document.querySelector('#period-nav');
+const previousPeriod = document.querySelector('#sales-prev');
+const nextPeriod = document.querySelector('#sales-next');
+const todayButton = document.querySelector('#sales-today');
+const periodButtons = [...document.querySelectorAll('[data-period]')];
+let salesPeriod = 'day';
+let latestOrders = [];
+const money = new Intl.NumberFormat(undefined, { style: 'currency', currency: 'USD' });
 let staffPin = sessionStorage.getItem('grauer-grounds-staff-pin') || '';
 let refreshTimer = null;
 let previousArrivals = new Set();
@@ -32,7 +41,7 @@ function timeLabel(value) {
 }
 
 function coffeeLabel(order) {
-  const cream = order.cream === 'none' ? 'no cream' : `${order.cream} cream`;
+  const cream = order.cream === 'none' ? 'no milk or cream' : `${order.cream} ${order.milk === 'almond' ? 'almond milk' : order.milk === 'regular' ? 'regular milk' : 'cream'}`;
   return `${order.quantity} ${order.quantity === 1 ? 'cup' : 'cups'} · ${order.roast} roast · ${cream}`;
 }
 
@@ -43,19 +52,97 @@ function localDateKey(date) {
   return `${year}-${month}-${day}`;
 }
 
+function dateFromKey(key) {
+  const [year, month, day] = key.split('-').map(Number);
+  return new Date(year, month - 1, day);
+}
+
+function shiftDate(date, amount, unit) {
+  const result = new Date(date);
+  if (unit === 'month') {
+    result.setDate(1);
+    result.setMonth(result.getMonth() + amount);
+  } else {
+    result.setDate(result.getDate() + amount * (unit === 'week' ? 7 : 1));
+  }
+  return result;
+}
+
+function periodStart(date, period) {
+  const result = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  if (period === 'week') result.setDate(result.getDate() - (result.getDay() + 6) % 7);
+  if (period === 'month') result.setDate(1);
+  return result;
+}
+
+function orderAmount(order) {
+  return Number(order.totalPrice ?? Number(order.quantity || 0) * 5);
+}
+
+function groupRows(orders, key, labels) {
+  const groups = new Map();
+  for (const order of orders) {
+    const label = labels[order[key]] || 'Not recorded';
+    const group = groups.get(label) || { cups: 0, total: 0 };
+    group.cups += Number(order.quantity || 0);
+    group.total += orderAmount(order);
+    groups.set(label, group);
+  }
+  return [...groups].sort((a, b) => b[1].total - a[1].total).map(([label, group]) =>
+    `<div class="sales-group"><span>${escapeHtml(label)} <small>· ${group.cups} cups</small></span><strong>${money.format(group.total)}</strong></div>`
+  ).join('') || '<p class="chart-empty">No pickups in this period.</p>';
+}
+
 function renderSales(orders) {
-  const selectedDay = salesDate.value || localDateKey(new Date());
-  const pickedUp = orders.filter((order) => order.status === 'complete' && order.completedAt && localDateKey(new Date(order.completedAt)) === selectedDay);
+  const anchor = dateFromKey(salesDate.value || localDateKey(new Date()));
+  const start = periodStart(anchor, salesPeriod);
+  const end = salesPeriod === 'all' ? null : shiftDate(start, 1, salesPeriod);
+  const pickedUp = orders.filter((order) => {
+    if (order.status !== 'complete' || !order.completedAt) return false;
+    const date = new Date(order.completedAt);
+    return !Number.isNaN(date.getTime()) && (salesPeriod === 'all' || (date >= start && date < end));
+  });
   const cups = pickedUp.reduce((sum, order) => sum + Number(order.quantity || 0), 0);
-  const total = pickedUp.reduce((sum, order) => sum + Number(order.totalPrice ?? (Number(order.quantity || 0) * 5)), 0);
-  salesTotal.textContent = new Intl.NumberFormat(undefined, { style: 'currency', currency: 'USD' }).format(total);
+  const total = pickedUp.reduce((sum, order) => sum + orderAmount(order), 0);
+  salesTotal.textContent = money.format(total);
   salesOrders.textContent = String(pickedUp.length);
   salesCups.textContent = String(cups);
-  const today = localDateKey(new Date());
-  salesCaption.textContent = selectedDay === today ? "Today's total" : new Date(`${selectedDay}T12:00:00`).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+  salesAverage.textContent = money.format(pickedUp.length ? total / pickedUp.length : 0);
+  const formatDate = (date) => date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+  const lastDay = end && shiftDate(end, -1, 'day');
+  salesCaption.textContent = salesPeriod === 'all' ? 'All time' :
+    salesPeriod === 'week' ? `${formatDate(start)} – ${formatDate(lastDay)}` :
+    salesPeriod === 'month' ? start.toLocaleDateString(undefined, { month: 'long', year: 'numeric' }) : formatDate(start);
+  periodNav.hidden = salesPeriod === 'all';
+  nextPeriod.disabled = Boolean(end && end > new Date());
+  todayButton.disabled = localDateKey(start) === localDateKey(periodStart(new Date(), salesPeriod));
+  document.querySelector('#sales-roasts').innerHTML = groupRows(pickedUp, 'roast', { light: 'Light roast', dark: 'Dark roast' });
+  const milkOrders = pickedUp.map((order) => ({ ...order, milkGroup: order.cream === 'none' ? 'none' : order.milk }));
+  document.querySelector('#sales-milk').innerHTML = groupRows(milkOrders, 'milkGroup', { regular: 'Regular milk', almond: 'Almond milk', none: 'No milk or cream' });
+
+  const buckets = new Map();
+  for (const order of pickedUp) {
+    const date = new Date(order.completedAt);
+    const key = salesPeriod === 'day' ? String(date.getHours()).padStart(2, '0') :
+      salesPeriod === 'all' ? localDateKey(date).slice(0, 7) : localDateKey(date);
+    buckets.set(key, (buckets.get(key) || 0) + orderAmount(order));
+  }
+  const chart = document.querySelector('#sales-chart');
+  if (!buckets.size) {
+    chart.innerHTML = '<p class="chart-empty">No pickups in this period.</p>';
+    return;
+  }
+  const maximum = Math.max(...buckets.values(), 1);
+  chart.innerHTML = [...buckets].sort((a, b) => a[0].localeCompare(b[0])).map(([key, amount]) => {
+    const label = salesPeriod === 'day' ? `${key}:00` : salesPeriod === 'all' ?
+      dateFromKey(`${key}-01`).toLocaleDateString(undefined, { month: 'short', year: 'numeric' }) :
+      dateFromKey(key).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+    return `<div class="chart-row"><span>${escapeHtml(label)}</span><progress max="${maximum}" value="${amount}" aria-label="${escapeHtml(label)} sales"></progress><strong>${money.format(amount)}</strong></div>`;
+  }).join('');
 }
 
 function renderOrders(orders) {
+  latestOrders = orders;
   renderSales(orders);
   const active = orders.filter((order) => order.status !== 'complete');
   const completed = orders.filter((order) => order.status === 'complete');
@@ -157,6 +244,27 @@ gate.addEventListener('submit', async (event) => {
 });
 
 salesDate.value = localDateKey(new Date());
-salesDate.addEventListener('change', loadOrders);
+salesDate.max = localDateKey(new Date());
+salesDate.addEventListener('change', () => {
+  if (!salesDate.value || salesDate.value > salesDate.max) salesDate.value = localDateKey(new Date());
+  renderSales(latestOrders);
+});
+periodButtons.forEach((button) => button.addEventListener('click', () => {
+  salesPeriod = button.dataset.period;
+  periodButtons.forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+  renderSales(latestOrders);
+}));
+function movePeriod(direction) {
+  const start = periodStart(dateFromKey(salesDate.value), salesPeriod);
+  const next = shiftDate(start, direction, salesPeriod);
+  salesDate.value = localDateKey(next > new Date() ? new Date() : next);
+  renderSales(latestOrders);
+}
+previousPeriod.addEventListener('click', () => movePeriod(-1));
+nextPeriod.addEventListener('click', () => movePeriod(1));
+todayButton.addEventListener('click', () => {
+  salesDate.value = localDateKey(new Date());
+  renderSales(latestOrders);
+});
 
 if (staffPin) startBoard(staffPin);

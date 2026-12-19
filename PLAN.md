@@ -15,6 +15,11 @@ Statuses: ready | in progress | done | blocked.
 
 ## Done
 
+### 2026-12-19 — Add milk choices and period-based pickup sales
+- Status: done
+- Owner: Codex
+- Result: added level bars and a regular/almond milk choice; staff can browse pickup sales by day, week, month, or all time, with totals, trends, and breakdowns.
+
 ### 2026-12-16 — Move Grauer Grounds into the site and expand pickup flow
 - Owner: Codex
 - Files: index.html, styles.css, app.js, staff.html, staff.js, server.js, README.md, .gitignore, PLAN.md, KNOWLEDGE.md, LOG-codex.md

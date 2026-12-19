@@ -30,12 +30,32 @@
       </form>
       <p class="staff-error" id="staff-error" role="alert" hidden></p>
       <section id="board" hidden>
-        <section class="daily-sales" aria-label="Daily pickup sales">
+        <section class="daily-sales" aria-label="Earnings tracker">
           <div class="daily-sales-top">
             <div><p class="eyebrow">Picked-up sales</p><h2 id="sales-total">$0.00</h2><p class="sales-caption" id="sales-caption">Today</p></div>
-            <label class="sales-date-label" for="sales-date">View day<input class="text-input" id="sales-date" type="date"></label>
+            <div class="period-tabs" role="group" aria-label="Sales period">
+              <button type="button" data-period="day" aria-pressed="true">Day</button>
+              <button type="button" data-period="week" aria-pressed="false">Week</button>
+              <button type="button" data-period="month" aria-pressed="false">Month</button>
+              <button type="button" data-period="all" aria-pressed="false">All time</button>
+            </div>
           </div>
-          <div class="sales-breakdown"><span><strong id="sales-orders">0</strong> orders</span><span><strong id="sales-cups">0</strong> cups</span><span>$5 per cup · marked picked up</span></div>
+          <div class="period-nav" id="period-nav">
+            <button type="button" id="sales-prev" aria-label="Previous period">←</button>
+            <label for="sales-date">Jump to date <input class="text-input" id="sales-date" type="date"></label>
+            <button type="button" id="sales-next" aria-label="Next period">→</button>
+            <button type="button" id="sales-today">Today</button>
+          </div>
+          <div class="sales-breakdown">
+            <div><span>Orders</span><strong id="sales-orders">0</strong></div>
+            <div><span>Cups</span><strong id="sales-cups">0</strong></div>
+            <div><span>Avg. order</span><strong id="sales-average">$0.00</strong></div>
+          </div>
+          <div class="sales-details">
+            <section><h3>Sales over time</h3><div id="sales-chart" class="sales-chart"></div></section>
+            <section><h3>By roast</h3><div id="sales-roasts" class="sales-groups"></div><h3>By milk choice</h3><div id="sales-milk" class="sales-groups"></div></section>
+          </div>
+          <p class="sales-footnote">Totals use orders marked picked up. Payment is collected separately.</p>
         </section>
         <div class="board-tools"><p id="order-count">Loading orders…</p><span class="refresh-status" id="refresh-status">Connecting…</span></div>
         <div class="order-list" id="order-list"></div>

@@ -1,5 +1,10 @@
 # Session log — Codex
 
+## 2026-12-19
+- Did: Replaced cream icons with level bars, added regular and almond milk choices, and expanded staff sales into day, week, month, and all-time views with navigation, totals, charts, and breakdowns.
+- Checked: Node syntax checks for the customer, staff, and server scripts and git diff whitespace checks passed.
+- Next: Shared ordering still needs a hosted backend and persistent storage for public deployment.
+
 ## 2026-12-16
 - Did: Moved Grauer Grounds from the prior workspace output into the project root. Added the requested arrival window, pickup notes, larger typography and controls, corrected the cream selection, and added date-selectable picked-up sales totals. Kept orders out of Git and documented that GitHub Pages does not run the Node API.
 - Checked: Node syntax checks and `git diff --check` passed; the local customer preview shows only the requested time choices, notes field, and no preselected cream.
