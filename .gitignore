@@ -3,4 +3,6 @@
 .env.*
 *.log
 node_modules/
+dist/
+.netlify/
 data/orders.json

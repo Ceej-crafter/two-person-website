@@ -20,10 +20,19 @@ STAFF_PIN='your-private-pin' node server.js
 Orders are stored in `data/orders.json`, which is ignored by Git. The staff PIN
 must be provided through the environment and is not included in the source.
 
-The current GitHub Pages deployment can serve the pages, but it cannot run the
-Node API or persist order records. A live ordering site needs a hosted backend
-and database (for example, Netlify Functions with Netlify Database) before
-parents can submit orders to a shared staff board.
+## Netlify deployment
+
+Import this repository into Netlify. The included `netlify.toml` builds the
+public files and deploys the order function. Netlify Blobs stores each order
+across deploys. The staff dashboard is at `/staff`. The function expects the
+existing `STAFF_PIN` environment value to be configured in the Netlify project.
+
+The local Node server still uses `data/orders.json`. Local records are separate
+from Netlify records and are not automatically transferred. For local Netlify
+development, use the Netlify CLI with `netlify dev` after linking a project.
+
+GitHub Pages can display the static pages, but shared ordering requires the
+Netlify function and storage.
 
 ## How it works
 - The website code lives in this repo (index.html + assets as it grows).
@@ -31,7 +40,7 @@ parents can submit orders to a shared staff board.
   They are the AIs' shared memory.
 - AGENTS.md is the rulebook every AI reads first (Claude Code is pointed at it
   by CLAUDE.md).
-- The live site deploys automatically from main via GitHub Pages.
+- Netlify can deploy automatically from main after the repository is linked.
 
 ## New collaborator? Start here
 1. Accept the GitHub collaborator invite, then clone:

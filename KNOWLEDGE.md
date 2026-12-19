@@ -5,6 +5,8 @@ Prune only with owner approval.
 
 ## Decisions
 
+- 2026-12-19 — Netlify Functions serves the shared order API and Netlify Blobs stores one record per order across deploys. The local Node server keeps its separate file storage.
+
 - 2026-12-19 — Cream amounts use three ascending bars. Regular or almond milk is required for nonzero amounts; older orders without a milk type remain readable.
 - 2026-12-19 — Earnings reflect orders marked picked up, grouped by the staff browser's local timezone. The tracker offers day, Monday-start week, month, and all-time views; totals are expected pickup sales, not payment receipts.
 
@@ -16,6 +18,8 @@ Prune only with owner approval.
 - 2026-12-17 — Hide the decorative pour-over hero photo at phone widths (520px and below) to move the order form closer to the top; keep it visible on larger screens.
 
 ## Gotchas and lessons
+
+- 2026-12-19 — Netlify requires a linked project and its existing staff PIN environment value for the staff board. Local orders are not copied to the hosted store.
 
 <!-- date — what bit us, what to do instead -->
 

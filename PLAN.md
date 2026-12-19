@@ -13,6 +13,12 @@ Statuses: ready | in progress | done | blocked.
 
 ## Tasks
 
+### Task: Prepare Grauer Grounds for Netlify
+- Status: in progress
+- Owner: Codex
+- Files: Netlify configuration, order API, project notes
+- Done when: the site can serve its customer and staff pages on Netlify with persistent shared orders.
+
 ## Done
 
 ### 2026-12-19 — Add milk choices and period-based pickup sales

@@ -1,0 +1,24 @@
+{
+  "name": "grauer-grounds",
+  "version": "1.0.0",
+  "description": "A website built by two people, each working with their own AI agent, with project memory that persists across sessions, people, and different AI tools.",
+  "main": "app.js",
+  "scripts": {
+    "build": "node scripts/build.cjs",
+    "start": "node server.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Ceej-crafter/two-person-website.git"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Ceej-crafter/two-person-website/issues"
+  },
+  "homepage": "https://github.com/Ceej-crafter/two-person-website#readme",
+  "dependencies": {
+    "@netlify/blobs": "^11.1.15"
+  },
+  "private": true
+}

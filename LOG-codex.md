@@ -1,5 +1,10 @@
 # Session log — Codex
 
+## 2026-12-19 — Netlify preparation
+- Did: Added a Netlify build, order function, and persistent Blobs storage. Kept the local Node workflow available.
+- Checked: The public build completed and Node syntax checks passed. Live behavior still needs a linked Netlify project.
+- Next: Sign in to Netlify, link the repository, configure the existing staff PIN, and verify the deployed app.
+
 ## 2026-12-19
 - Did: Replaced cream icons with level bars, added regular and almond milk choices, and expanded staff sales into day, week, month, and all-time views with navigation, totals, charts, and breakdowns.
 - Checked: Node syntax checks for the customer, staff, and server scripts and git diff whitespace checks passed.
