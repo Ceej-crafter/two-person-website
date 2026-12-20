@@ -41,9 +41,28 @@
           <button id="tab-settings" role="tab" aria-controls="panel-settings" aria-selected="false" tabindex="-1" data-tab="settings">Daily settings</button>
         </nav>
         <section id="panel-pickups" role="tabpanel" aria-labelledby="tab-pickups">
-          <div class="board-tools"><p id="order-count">Loading orders…</p><span class="refresh-status" id="refresh-status">Connecting…</span></div>
-          <div class="order-list" id="order-list"></div>
-          <details class="slot-summary"><summary>Pickup time totals</summary><div id="slot-list" class="slot-list"></div></details>
+          <div class="pickup-layout">
+            <div class="pickup-board">
+              <div class="board-tools"><p id="order-count">Loading orders…</p><span class="refresh-status" id="refresh-status">Connecting…</span></div>
+              <div class="order-list" id="order-list"></div>
+              <details class="slot-summary"><summary>Pickup time totals</summary><div id="slot-list" class="slot-list"></div></details>
+            </div>
+            <aside class="quick-stock" aria-labelledby="quick-stock-title">
+              <h2 id="quick-stock-title">Stock controls</h2>
+              <p>Switch an item off when it runs out. Changes save automatically.</p>
+              <fieldset id="quick-stock-fields" disabled>
+                <legend class="sr-only">Ingredient availability</legend>
+                <label><span>Light roast <small data-stock-status="light">Loading</small></span><input type="checkbox" data-stock="light" aria-label="Light roast in stock"></label>
+                <label><span>Dark roast <small data-stock-status="dark">Loading</small></span><input type="checkbox" data-stock="dark" aria-label="Dark roast in stock"></label>
+                <label><span>Dairy cream <small data-stock-status="dairy">Loading</small></span><input type="checkbox" data-stock="dairy" aria-label="Dairy cream in stock"></label>
+                <label><span>Oat creamer <small data-stock-status="oat">Loading</small></span><input type="checkbox" data-stock="oat" aria-label="Oat creamer in stock"></label>
+                <label><span>Raw cane sugar <small data-stock-status="cane">Loading</small></span><input type="checkbox" data-stock="cane" aria-label="Raw cane sugar in stock"></label>
+                <label><span>Stevia <small data-stock-status="stevia">Loading</small></span><input type="checkbox" data-stock="stevia" aria-label="Stevia in stock"></label>
+              </fieldset>
+              <p id="quick-stock-result" role="status"></p>
+              <button id="quick-stock-retry" class="complete-button" type="button" hidden>Retry loading stock</button>
+            </aside>
+          </div>
         </section>
         <section id="panel-history" role="tabpanel" aria-labelledby="tab-history" hidden>
           <section class="daily-sales">

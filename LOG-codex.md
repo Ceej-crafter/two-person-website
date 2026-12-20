@@ -50,3 +50,6 @@
 
 ## 2026-12-19
 - Simplified the staff board to one Complete order action. Removed payment controls and kept completed orders in history and earnings.
+
+## 2026-12-19
+- Added autosaving stock controls alongside pickups and a compact Coffee on repeat button above the customer form. Other staff tabs remain available.

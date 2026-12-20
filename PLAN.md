@@ -13,6 +13,12 @@ Statuses: ready | in progress | done | blocked.
 
 ## Tasks
 
+### Task: Add quick stock controls and clarify weekly ordering
+- Status: done
+- Owner: Codex
+- Files: staff and customer pages, styles, staff script
+- Result: added an autosaving stock sidebar and moved the weekly button near the customer form heading.
+
 ### Task: Simplify pickup completion
 - Status: done
 - Owner: Codex

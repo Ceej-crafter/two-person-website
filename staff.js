@@ -450,6 +450,9 @@ historyMore.addEventListener('click', () => {
 const featureForm = document.querySelector('#features-form');
 const featureKeys = ['orderingEnabled', 'weeklyEnabled', 'feedbackEnabled', 'arrivalEnabled', 'demoMode'];
 const stockKeys = ['light', 'dark', 'dairy', 'oat', 'cane', 'stevia'];
+const quickStock = document.querySelector('#quick-stock-fields');
+const quickStockResult = document.querySelector('#quick-stock-result');
+const quickStockRetry = document.querySelector('#quick-stock-retry');
 const scheduleForm = document.querySelector('#staff-schedule-form');
 const scheduleDialog = document.querySelector('#schedule-dialog');
 let editingSchedule = null;
@@ -463,6 +466,41 @@ async function staffRequest(path, options = {}) {
   return data;
 }
 
+function renderStockControls() {
+  for (const key of stockKeys) {
+    const available = staffFeatures.stock[key] !== false;
+    quickStock.querySelector('[data-stock="' + key + '"]').checked = available;
+    const status = quickStock.querySelector('[data-stock-status="' + key + '"]');
+    status.textContent = available ? 'In stock' : 'Out of stock';
+    status.classList.toggle('stock-warning', !available);
+    featureForm.elements[key].checked = available;
+  }
+  quickStock.disabled = false;
+  quickStockRetry.hidden = true;
+}
+
+quickStock.addEventListener('change', async event => {
+  const input = event.target.closest('[data-stock]');
+  if (!input) return;
+  const key = input.dataset.stock;
+  const available = input.checked;
+  quickStock.disabled = true;
+  quickStockResult.textContent = 'Saving…';
+  try {
+    const current = await staffRequest('/api/staff/features');
+    const values = { ...current.features, stock: { ...current.features.stock, [key]: available } };
+    const saved = await staffRequest('/api/staff/features', { method: 'POST', body: JSON.stringify(values) });
+    staffFeatures = saved.features;
+    document.querySelector('#staff-demo-notice').hidden = !staffFeatures.demoMode;
+    renderStockControls();
+    quickStockResult.textContent = 'Stock saved.';
+  } catch (error) {
+    await loadFeatures();
+    quickStockResult.textContent = error.message;
+  }
+});
+quickStockRetry.addEventListener('click', loadFeatures);
+
 async function loadFeatures() {
   try {
     const data = await staffRequest('/api/staff/features');
@@ -472,7 +510,13 @@ async function loadFeatures() {
     featureForm.elements.defaultOpens.value = staffFeatures.defaultOpens;
     featureForm.elements.defaultCutoff.value = staffFeatures.defaultCutoff;
     document.querySelector('#staff-demo-notice').hidden = !staffFeatures.demoMode;
-  } catch (error) { GrauerSchedules.notice(error.message); }
+    renderStockControls();
+  } catch (error) {
+    quickStock.disabled = true;
+    quickStockResult.textContent = 'Could not load stock controls.';
+    quickStockRetry.hidden = false;
+    GrauerSchedules.notice(error.message);
+  }
 }
 
 featureForm.addEventListener('submit', async event => {

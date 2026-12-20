@@ -45,6 +45,10 @@
       <section class="order-panel" aria-labelledby="order-title">
         <div class="panel-heading"><h2 id="order-title">Your order</h2><p>$5 each</p></div>
         <p class="ordering-notice" id="ordering-notice" role="status" hidden></p>
+        <button class="weekly-link" id="weekly-open" type="button" hidden>
+          <span class="weekly-link-copy"><strong>Coffee on repeat</strong><small>Choose days and a pickup time for a weekly order. Save your link to edit or pause.</small></span>
+          <span aria-hidden="true">→</span>
+        </button>
         <form id="order-form">
           <label class="field-label" for="name">Name <span class="required">*</span></label>
           <input class="text-input" id="name" name="name" maxlength="50" autocomplete="name" placeholder="Name for pickup" required>
@@ -123,10 +127,6 @@
           <button class="primary-button" type="submit"><span>Place order · $5</span><span aria-hidden="true">↗</span></button>
           <p class="form-footnote">Pay at pickup. No payment is collected here.</p>
         </form>
-        <button class="weekly-link" id="weekly-open" type="button" hidden>
-          <span class="weekly-link-copy"><strong>Plan a weekly order</strong><small>Choose your pickup days and time once. We’ll repeat your order each week. Edit or pause anytime with your saved link.</small></span>
-          <span aria-hidden="true">→</span>
-        </button>
 
         <section id="weekly-view" hidden>
           <button class="text-button" id="weekly-back" type="button">← Back to ordering</button>
