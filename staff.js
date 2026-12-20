@@ -181,7 +181,7 @@ function renderOrders(orders) {
   const completed = orders.filter((order) => order.status === 'complete');
   active.sort((a, b) => orderDay(a).localeCompare(orderDay(b)) ||
     pickupMinute(a.arrivalTime) - pickupMinute(b.arrivalTime) || new Date(a.createdAt) - new Date(b.createdAt));
-  const ordered = [...active, ...completed.slice(0, 12)];
+  const ordered = active;
   const clock = schoolClock();
   const feedback = orders.filter(order => order.feedback).sort((a, b) =>
     b.feedback.submittedAt.localeCompare(a.feedback.submittedAt));
@@ -195,28 +195,35 @@ function renderOrders(orders) {
     return;
   }
 
-  list.innerHTML = ordered.map((order) => {
+  list.innerHTML = ordered.map((order, index) => {
+    const next = index === 0;
     const arrived = order.status === 'arrived';
-    const complete = order.status === 'complete';
     const vehicle = [order.color, order.vehicle].filter(Boolean).join(' ');
     const minutesAway = pickupMinute(order.arrivalTime) - clock.minute;
     const today = orderDay(order) === clock.date;
-    const overdue = !complete && (orderDay(order) < clock.date || (today && minutesAway < 0));
-    const upcoming = !complete && today && minutesAway >= 0 && minutesAway <= 10;
-    const status = complete ? 'Delivered' : order.readyAt ? 'Ready' : arrived ? 'Here now' : 'To prepare';
-    const statusClass = complete ? 'complete' : arrived ? 'arrived' : '';
-    const arrivalNote = arrived && order.arrivedAt ? ` · Arrived ${timeLabel(order.arrivedAt)}` : '';
+    const overdue = orderDay(order) < clock.date || (today && minutesAway < 0);
+    const status = order.readyAt ? (arrived ? 'Ready · Here now' : 'Ready') : arrived ? 'Here now' : 'To prepare';
+    const primary = order.readyAt ? 'delivered' : 'ready';
     const actions = [
-      !complete && !order.readyAt && ['ready', 'Mark ready'],
-      !complete && ['delivered', 'Mark delivered'],
+      !order.readyAt && ['ready', 'Mark ready'],
+      ['delivered', 'Mark delivered'],
       order.paidAt ? ['unpaid', 'Mark unpaid'] : ['paid', 'Mark paid'],
     ].filter(Boolean).map(([action, label]) =>
-      `<button class="complete-button" type="button" data-order="${escapeHtml(order.id)}" data-action="${action}">${label}</button>`
-    ).join('') + (complete && staffFeatures.feedbackEnabled !== false ? `<a class="complete-button feedback-share" href="/?feedback=${encodeURIComponent(order.id)}${order.demo ? '&demo=1' : ''}" target="_blank" rel="noopener">Feedback link</a>` : '');
+      `<button class="complete-button ${next && action === primary ? 'pickup-primary' : ''}" type="button" data-order="${escapeHtml(order.id)}" data-action="${action}">${label}</button>`
+    ).join('');
     const motionClass = newlyArrived.has(order.id) ? 'is-new-arrival' : justCompleted.has(order.id) ? 'is-complete-pulse' : '';
-    return `<article class="staff-order ${arrived ? 'is-arrived' : ''} ${complete ? 'is-complete' : ''} ${upcoming ? 'is-upcoming' : ''} ${overdue ? 'is-overdue' : ''} ${motionClass}">
-      <div><h2>${escapeHtml(order.name)} <span class="status-pill ${statusClass}">${status}</span></h2><div class="order-meta"><strong>${escapeHtml(order.arrivalTime || 'No pickup time')}</strong> · ${escapeHtml(orderDay(order))}${upcoming ? ' · Due soon' : overdue ? ' · Overdue' : ''}<br>Ordered ${timeLabel(order.createdAt)}${arrivalNote}</div></div>
-      <div class="order-coffee"><strong>${escapeHtml(coffeeLabel(order))}</strong><br>$5 per cup · Total $${order.totalPrice ?? order.quantity * 5}<br><strong>${order.paidAt ? 'Paid' : 'Unpaid'}</strong>${vehicle ? `<br>Vehicle: ${escapeHtml(vehicle)}` : ''}${order.notes ? `<br>Notes: ${escapeHtml(order.notes)}` : ''}</div>
+    return `<article class="staff-order ${next ? 'is-next' : ''} ${arrived ? 'is-arrived' : ''} ${overdue ? 'is-overdue' : ''} ${motionClass}">
+      <div class="pickup-heading">
+        ${next ? '<p class="pickup-eyebrow">Next pickup</p>' : ''}
+        <div class="pickup-time">${escapeHtml(order.arrivalTime || 'No pickup time')}</div>
+        <h2>${escapeHtml(order.name)}</h2>
+        <div class="order-meta">${today ? 'Today' : escapeHtml(orderDay(order))} · ${overdue ? 'Overdue' : status}</div>
+      </div>
+      <div class="order-coffee"><strong>${escapeHtml(coffeeLabel(order))}</strong>
+        ${vehicle ? `<span>${escapeHtml(vehicle)}</span>` : ''}
+        ${order.notes ? `<span>Notes: ${escapeHtml(order.notes)}</span>` : ''}
+        <span>${order.paidAt ? 'Paid' : 'Unpaid'} · $${order.totalPrice ?? order.quantity * 5}</span>
+      </div>
       <div class="order-actions">${actions}</div>
     </article>`;
   }).join('');
@@ -445,7 +452,9 @@ function renderHistory() {
     ' · ' + (order.status === 'complete' ? 'Delivered' : order.readyAt ? 'Ready' : 'Active') +
     ' · ' + (order.paidAt ? 'Paid' : 'Unpaid') + ' · $' + orderAmount(order) + '</p>' +
     (order.notes ? '<p>Notes: ' + escapeHtml(order.notes) + '</p>' : '') +
-    (order.status === 'complete' ? '<button class="complete-button" type="button" data-delete-order="' + escapeHtml(order.id) + '">Delete from history</button>' : '') + '</article>'
+    (order.status === 'complete' ? '<div class="order-actions"><button class="complete-button" type="button" data-order="' + escapeHtml(order.id) + '" data-action="' + (order.paidAt ? 'unpaid' : 'paid') + '">' + (order.paidAt ? 'Mark unpaid' : 'Mark paid') + '</button>' +
+      (staffFeatures.feedbackEnabled !== false ? '<a class="complete-button feedback-share" href="/?feedback=' + encodeURIComponent(order.id) + (order.demo ? '&amp;demo=1' : '') + '" target="_blank" rel="noopener">Feedback link</a>' : '') +
+      '<button class="complete-button" type="button" data-delete-order="' + escapeHtml(order.id) + '">Delete from history</button></div>' : '') + '</article>'
   ).join('') || '<p class="chart-empty">No orders match these filters.</p>';
   historyMore.hidden = matches.length <= historyLimit;
 }
@@ -570,6 +579,8 @@ scheduleForm.addEventListener('submit', async event => {
 document.querySelector('#schedule-cancel').addEventListener('click', () => scheduleDialog.close());
 
 document.querySelector('#history-list').addEventListener('click', async event => {
+  const action = event.target.closest('[data-action]');
+  if (action) return updateOrder(action);
   const button = event.target.closest('[data-delete-order]');
   if (!button || !confirm('Permanently delete this delivered order? Its sales will be removed from earnings.')) return;
   try {

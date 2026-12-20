@@ -329,6 +329,19 @@ dialog::backdrop { background: rgba(48, 35, 27, .38); }
 .staff-order h2 { margin: 0 0 5px; font-size: 15px; }
 .staff-order .order-meta { color: var(--muted); font-size: 12px; line-height: 1.55; }
 .staff-order .order-coffee { font-size: 13px; line-height: 1.6; }
+.pickup-heading .pickup-time { color: var(--hazelnut); font-size: 15px; font-weight: 700; }
+.staff-order .order-coffee span { display: block; color: var(--muted); }
+.staff-order.is-next { grid-template-columns: 1fr 1.4fr; padding: 22px; border: 2px solid var(--hazelnut); border-radius: 10px; background: #f6ece0; }
+.is-next .pickup-eyebrow { margin: 0 0 7px; color: var(--hazelnut); font-size: 11px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; }
+.is-next .pickup-time { font: 600 34px/1 var(--display); }
+.is-next .pickup-heading h2 { margin: 5px 0; font-size: 20px; }
+.is-next .order-coffee { font-size: 15px; }
+.staff-order.is-next > .order-actions { grid-column: 1 / -1; justify-content: flex-start; }
+.pickup-primary { background: var(--hazelnut); border-color: var(--hazelnut); color: var(--surface); }
+.pickup-primary:hover { background: var(--ink); color: var(--surface); }
+.slot-summary { margin-top: 18px; color: var(--muted); font-size: 13px; }
+.slot-summary summary { cursor: pointer; font-weight: 700; }
+.slot-summary .slot-list { margin-top: 10px; }
 .status-pill { display: inline-block; padding: 4px 7px; border: 1px solid var(--rule); border-radius: 3px; color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; vertical-align: 2px; }
 .status-pill.arrived { border-color: #adb9a3; color: var(--success); }
 .status-pill.complete { color: var(--muted); }
@@ -405,6 +418,8 @@ dialog::backdrop { background: rgba(48, 35, 27, .38); }
   .sales-breakdown { gap: 12px; font-size: 11px; }
   .sales-breakdown strong { font-size: 13px; }
   .staff-order { grid-template-columns: 1fr; padding: 15px; }
+  .staff-order.is-next { grid-template-columns: 1fr; padding: 16px; }
+  .staff-order.is-next > .order-actions { grid-column: 1; }
   .staff-order > div:last-child { grid-column: 1; }
   .board-tools { align-items: flex-start; }
   .site-footer { flex-wrap: wrap; min-height: 64px; gap: 8px 14px; padding: 12px 18px; }

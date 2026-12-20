@@ -44,3 +44,6 @@
 
 ## 2026-12-19
 - Added a short explanation to the weekly-order button.
+
+## 2026-12-19
+- Simplified the staff pickup board with a highlighted next order. Moved slot totals into a collapsible section and kept delivered-order payment and feedback actions in history.

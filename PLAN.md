@@ -13,6 +13,12 @@ Statuses: ready | in progress | done | blocked.
 
 ## Tasks
 
+### Task: Simplify the pickup board
+- Status: done
+- Owner: Codex
+- Files: staff.html, staff.js, styles.css
+- Result: highlighted the next pickup and moved completed orders to history.
+
 ### Task: Explain weekly ordering near the button
 - Status: done
 - Owner: Codex

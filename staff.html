@@ -24,7 +24,7 @@
       <a class="header-note" href="/">← Back to ordering</a>
     </header>
     <main class="staff-shell">
-      <div class="staff-intro"><div><p class="eyebrow">Good morning, team</p><h1>Pickup board</h1><p>Orders refresh automatically and are sorted by pickup time.</p></div><span class="open-dot" aria-label="Live board"></span></div>
+      <div class="staff-intro"><div><p class="eyebrow">Good morning, team</p><h1>Pickup board</h1><p>Next pickup appears first. Orders refresh automatically.</p></div><span class="open-dot" aria-label="Live board"></span></div>
       <form class="staff-gate" id="staff-form">
         <label class="field-block"><span class="field-label">Staff PIN</span><input class="text-input" id="staff-pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Enter staff PIN" required></label>
         <button type="submit">Open board</button>
@@ -41,9 +41,9 @@
           <button id="tab-settings" role="tab" aria-controls="panel-settings" aria-selected="false" tabindex="-1" data-tab="settings">Daily settings</button>
         </nav>
         <section id="panel-pickups" role="tabpanel" aria-labelledby="tab-pickups">
-          <section class="daily-sales slot-summary"><h2>Today’s pickup slots</h2><p>Active orders and cups due at each time.</p><div id="slot-list" class="slot-list"></div></section>
-        <div class="board-tools"><p id="order-count">Loading orders…</p><span class="refresh-status" id="refresh-status">Connecting…</span></div>
-        <div class="order-list" id="order-list"></div>
+          <div class="board-tools"><p id="order-count">Loading orders…</p><span class="refresh-status" id="refresh-status">Connecting…</span></div>
+          <div class="order-list" id="order-list"></div>
+          <details class="slot-summary"><summary>Pickup time totals</summary><div id="slot-list" class="slot-list"></div></details>
         </section>
         <section id="panel-history" role="tabpanel" aria-labelledby="tab-history" hidden>
           <section class="daily-sales">
