@@ -32,23 +32,22 @@
   function mount(container, getStock = () => null) {
     container.innerHTML = '<label class="field-block"><span class="field-label">Pickup name</span><input class="text-input" name="name" maxlength="50" required></label>' +
       '<div class="field-row schedule-fields">' +
-      field('Every week on', 'weekday', days.map((day, i) => [i, day])) +
+      '<fieldset class="schedule-days"><legend class="field-label">Every week on</legend><div class="day-choices">' +
+      days.slice(1, 6).map((day, i) => '<label><input type="checkbox" name="weekdays" value="' + (i + 1) + '"><span>' + day.slice(0, 3) + '</span></label>').join('') + '</div></fieldset>' +
       field('Pickup time', 'arrivalTime', times.map(time => [time, time])) +
       field('Roast', 'roast', [['light', 'Light roast'], ['dark', 'Dark roast']]) +
       field('Creamer amount', 'cream', [['none', 'None'], ['light', 'Light'], ['medium', 'Medium'], ['heavy', 'Heavy']]) +
       field('Creamer type', 'creamType', [['dairy', 'Dairy cream'], ['oat', 'Oat creamer']]) +
       field('Sweetener', 'sweetener', [['none', 'None'], ['cane', 'Raw cane sugar'], ['stevia', 'Stevia']]) +
-      field('Sweetener amount', 'sweetAmount', [['light', 'Light'], ['medium', 'Medium'], ['heavy', 'Heavy']]) +
+      '<fieldset class="schedule-sweet-amount"><legend class="field-label">Sweetener amount</legend><div class="day-choices">' +
+      [1, 2, 3].map(n => '<label><input type="radio" name="sweetAmount" value="' + n + '"><span>' + n + '</span></label>').join('') + '</div></fieldset>' +
       field('Cups', 'quantity', [1, 2, 3, 4].map(n => [n, String(n)])) +
       field('Vehicle type', 'vehicle', ['', 'Sedan', 'SUV', 'Minivan', 'Truck', 'Hatchback', 'Other'].map(v => [v, v || 'Choose type'])) +
       field('Vehicle color', 'color', ['', 'Black', 'White', 'Gray', 'Silver', 'Blue', 'Red', 'Green', 'Brown', 'Beige', 'Other'].map(v => [v, v || 'Choose color'])) +
       '</div><label class="field-block notes-label"><span class="field-label">Notes</span><textarea class="text-input notes-input" name="notes" maxlength="300" rows="2"></textarea></label>';
     const form = container.closest('form');
-    form.addEventListener('change', event => {
-      sync(form);
-      const message = missing(read(form), getStock());
-      if (message && event.target.matches('select')) notice(message, event.target);
-    });
+    form.grauerStock = getStock;
+    form.addEventListener('change', () => sync(form));
     sync(form);
   }
 
@@ -56,14 +55,25 @@
     const cream = form.elements.cream.value !== 'none';
     const sweet = form.elements.sweetener.value !== 'none';
     form.elements.creamType.closest('label').hidden = !cream;
-    form.elements.sweetAmount.closest('label').hidden = !sweet;
+    form.querySelector('.schedule-sweet-amount').hidden = !sweet;
+    form.querySelectorAll('[name="sweetAmount"]').forEach(input => { input.required = sweet; input.disabled = !sweet; });
     if (!form.elements.creamType.value) form.elements.creamType.value = 'dairy';
-    if (!form.elements.sweetAmount.value) form.elements.sweetAmount.value = 'light';
+    const stock = form.grauerStock?.() || {};
+    for (const name of ['roast', 'creamType', 'sweetener']) {
+      const select = form.elements[name];
+      for (const option of select.options) {
+        const unavailable = stock[option.value] === false;
+        option.dataset.title ||= option.textContent;
+        option.textContent = option.dataset.title + (unavailable ? ' · Out of stock' : '');
+        option.disabled = unavailable && !option.selected;
+      }
+      select.closest('label').classList.toggle('out-of-stock', stock[select.value] === false);
+    }
   }
 
   function read(form) {
     const value = Object.fromEntries(new FormData(form));
-    value.weekday = Number(value.weekday);
+    value.weekdays = new FormData(form).getAll('weekdays').map(Number);
     value.quantity = Number(value.quantity);
     if (value.cream === 'none') value.creamType = '';
     if (value.sweetener === 'none') value.sweetAmount = 'none';
@@ -72,8 +82,12 @@
 
   function fill(form, values) {
     for (const [key, value] of Object.entries(values)) {
+      if (key === 'weekdays' || key === 'weekday' || key === 'sweetAmount') continue;
       if (form.elements[key] && value !== null && value !== undefined) form.elements[key].value = String(value);
     }
+    const weekdays = values.weekdays || [values.weekday];
+    form.querySelectorAll('[name="weekdays"]').forEach(input => { input.checked = weekdays.includes(Number(input.value)); });
+    form.elements.sweetAmount.value = ({ light: '1', medium: '2', heavy: '3' })[values.sweetAmount] || values.sweetAmount || '';
     sync(form);
   }
 

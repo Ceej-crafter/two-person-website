@@ -515,7 +515,7 @@ async function loadSchedules() {
     list.innerHTML = staffSchedules.map(schedule => {
       const missing = GrauerSchedules.missing(schedule, staffFeatures.stock);
       return '<article class="history-card"><h3>' + escapeHtml(schedule.name) + ' · ' + Number(schedule.quantity) +
-        ' cups</h3><p>' + escapeHtml(GrauerSchedules.days[schedule.weekday]) + ' · ' + escapeHtml(schedule.arrivalTime) +
+        ' cups</h3><p>' + escapeHtml((schedule.weekdays || [schedule.weekday]).map(day => GrauerSchedules.days[day]).join(', ')) + ' · ' + escapeHtml(schedule.arrivalTime) +
         ' · ' + (schedule.active ? 'Active' : 'Paused') + '</p><p>' + escapeHtml(coffeeLabel(schedule)) + '</p>' +
         (missing ? '<p class="stock-warning">' + escapeHtml(missing) + ' This schedule will be skipped while unavailable.</p>' : '') +
         '<div class="order-actions"><button class="complete-button" data-schedule-edit="' + schedule.id + '">Edit</button>' +

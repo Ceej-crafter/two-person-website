@@ -45,7 +45,6 @@
       <section class="order-panel" aria-labelledby="order-title">
         <div class="panel-heading"><h2 id="order-title">Your order</h2><p>$5 each</p></div>
         <p class="ordering-notice" id="ordering-notice" role="status" hidden></p>
-        <button class="weekly-link" id="weekly-open" type="button" hidden>Plan a weekly order <span aria-hidden="true">→</span></button>
         <form id="order-form">
           <label class="field-label" for="name">Name <span class="required">*</span></label>
           <input class="text-input" id="name" name="name" maxlength="50" autocomplete="name" placeholder="Name for pickup" required>
@@ -53,8 +52,8 @@
           <fieldset class="choice-group">
             <legend class="field-label">Choose your roast <span class="required">*</span></legend>
             <div class="choice-grid roast-grid">
-              <label class="choice-card selected"><input type="radio" name="roast" value="light" checked><span class="choice-icon roast-light" aria-hidden="true">◒</span><span><strong>Light roast</strong><small>Milder taste</small></span><span class="radio-dot"></span></label>
-              <label class="choice-card"><input type="radio" name="roast" value="dark"><span class="choice-icon roast-dark" aria-hidden="true">◕</span><span><strong>Dark roast</strong><small>Richer taste</small></span><span class="radio-dot"></span></label>
+              <label class="choice-card selected"><input type="radio" name="roast" value="light" checked required><span class="choice-icon roast-light" aria-hidden="true">◒</span><span><strong>Light roast</strong><small>Milder taste</small></span><span class="radio-dot"></span></label>
+              <label class="choice-card"><input type="radio" name="roast" value="dark" required><span class="choice-icon roast-dark" aria-hidden="true">◕</span><span><strong>Dark roast</strong><small>Richer taste</small></span><span class="radio-dot"></span></label>
             </div>
           </fieldset>
 
@@ -87,9 +86,9 @@
           <fieldset class="choice-group" id="sweet-group" hidden disabled>
             <legend class="field-label">Sweetener amount</legend>
             <div class="cream-options">
-              <label class="cream-option"><input type="radio" name="sweetAmount" value="light"><span class="cream-level level-1" aria-hidden="true"><i></i><i></i><i></i></span><span>Light</span></label>
-              <label class="cream-option"><input type="radio" name="sweetAmount" value="medium"><span class="cream-level level-2" aria-hidden="true"><i></i><i></i><i></i></span><span>Medium</span></label>
-              <label class="cream-option"><input type="radio" name="sweetAmount" value="heavy"><span class="cream-level level-3" aria-hidden="true"><i></i><i></i><i></i></span><span>Heavy</span></label>
+              <label class="cream-option"><input type="radio" name="sweetAmount" value="1"><span>1</span></label>
+              <label class="cream-option"><input type="radio" name="sweetAmount" value="2"><span>2</span></label>
+              <label class="cream-option"><input type="radio" name="sweetAmount" value="3"><span>3</span></label>
             </div>
           </fieldset>
 
@@ -124,11 +123,12 @@
           <button class="primary-button" type="submit"><span>Place order · $5</span><span aria-hidden="true">↗</span></button>
           <p class="form-footnote">Pay at pickup. No payment is collected here.</p>
         </form>
+        <button class="weekly-link" id="weekly-open" type="button" hidden>Plan a weekly order <span aria-hidden="true">→</span></button>
 
         <section id="weekly-view" hidden>
           <button class="text-button" id="weekly-back" type="button">← Back to ordering</button>
           <h2>Weekly coffee</h2>
-          <p>Choose a day and time. We’ll add your order to the pickup board each week while ordering is available.</p>
+          <p>Choose one or more weekdays and a pickup time. We’ll add your order each selected day while ordering is available. Save your management link to make changes later.</p>
           <form id="weekly-form">
             <div id="weekly-fields"></div>
             <button class="primary-button" type="submit">Save weekly schedule</button>
@@ -138,7 +138,8 @@
             </div>
           </form>
           <p id="weekly-result" role="status" hidden></p>
-          <a id="weekly-manage-link" class="text-button" hidden>Save this link to manage your schedule</a>
+          <a id="weekly-manage-link" class="text-button" hidden>Open your schedule link</a>
+          <button id="copy-schedule-link" class="text-button" type="button" hidden>Copy management link</button>
         </section>
 
         <section class="success-view" id="success-view" hidden aria-live="polite">
@@ -147,7 +148,8 @@
           <h2>You’re all set, <span id="success-name"></span>.</h2>
           <p class="success-copy" id="success-copy">We’ve sent your order to the counter. Pay when you pick it up.</p>
           <div class="order-summary" id="order-summary"></div>
-          <p><a id="feedback-link" class="text-button" href="#">Save your feedback link</a></p>
+          <p><a id="feedback-link" class="text-button" href="#">Open feedback form</a>
+            <button id="copy-feedback-link" class="text-button" type="button">Copy feedback link</button></p>
           <p class="form-footnote" id="feedback-prompt">Our promise is to make your perfect cup. Come back after pickup and tell us how we did.</p>
           <div class="arrival-callout" id="arrival-callout">
             <div><strong>Here already?</strong><span>Give us a heads-up and we’ll see you on the staff board.</span></div>

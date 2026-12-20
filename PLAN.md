@@ -13,6 +13,12 @@ Statuses: ready | in progress | done | blocked.
 
 ## Tasks
 
+### Task: Improve weekly day selection and ingredient controls
+- Status: done
+- Owner: Codex
+- Files: customer and staff pages, schedule controls and ordering API
+- Result: added weekday multi-select, numbered sweetener amounts and copyable management and feedback links.
+
 ### Task: Smoothly reveal creamer options
 - Status: done
 - Owner: Codex

@@ -19,9 +19,11 @@ default hours, override a date, or close ordering. The cutoff cannot exceed
 
 Settings also control ordering, weekly schedules, feedback, arrival notices,
 demo mode and ingredient availability. Unavailable ingredients show a short
-warning when selected. Weekly schedules create orders for the matching day
+warning when selected. Weekly schedules support multiple weekdays and create orders for each matching day
 automatically while service is open. Paused schedules and unavailable recipes
-are skipped. Changing a schedule leaves already-created orders unchanged.
+are skipped. Changing a schedule leaves already-created orders unchanged. Customers can copy
+the management link to edit or pause without an account. Feedback links open
+a rating form after staff mark the order delivered.
 
 Demo orders and schedules are kept separate from live records. Deleting a
 delivered order removes it from history and earnings. Staff settings are saved

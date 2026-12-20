@@ -98,7 +98,8 @@ function safeOrder(input) {
   const cream = text(input.cream, 12);
   const creamType = cream === 'none' ? '' : text(input.creamType, 12);
   const sweetener = text(input.sweetener, 12);
-  const sweetAmount = text(input.sweetAmount, 12);
+  const rawSweetAmount = text(input.sweetAmount, 12);
+  const sweetAmount = ({ light: '1', medium: '2', heavy: '3' })[rawSweetAmount] || rawSweetAmount;
   const quantity = Number(input.quantity);
   const vehicle = text(input.vehicle, 20);
   const color = text(input.color, 20);
@@ -109,7 +110,7 @@ function safeOrder(input) {
   if (!['none', 'light', 'medium', 'heavy'].includes(cream)) throw new Error('Choose a creamer amount.');
   if (cream !== 'none' && !['dairy', 'oat'].includes(creamType)) throw new Error('Choose dairy cream or oat creamer.');
   if (!['none', 'cane', 'stevia'].includes(sweetener)) throw new Error('Choose a sweetener.');
-  if (!['none', 'light', 'medium', 'heavy'].includes(sweetAmount) ||
+  if (!['none', '1', '2', '3'].includes(sweetAmount) ||
       (sweetener === 'none') !== (sweetAmount === 'none')) throw new Error('Choose a sweetener amount.');
   if (!Number.isInteger(quantity) || quantity < 1 || quantity > 4) throw new Error('Choose between 1 and 4 cups.');
   if (vehicle && !['Sedan', 'SUV', 'Minivan', 'Truck', 'Hatchback', 'Other'].includes(vehicle)) throw new Error('Choose a vehicle type from the list.');
@@ -126,9 +127,12 @@ function feedbackDetails(input) {
 
 function scheduleDetails(input) {
   const details = safeOrder(input);
-  const weekday = Number(input.weekday);
-  if (!Number.isInteger(weekday) || weekday < 0 || weekday > 6) throw new Error('Choose a day of the week.');
-  return { ...details, weekday, active: input.active !== false };
+  const selected = Array.isArray(input.weekdays) ? input.weekdays : [input.weekday];
+  const weekdays = [...new Set(selected.map(Number))].sort((a, b) => a - b);
+  if (!weekdays.length || weekdays.some(day => !Number.isInteger(day) || day < 1 || day > 5)) {
+    throw new Error('Choose at least one weekday, Monday through Friday.');
+  }
+  return { ...details, weekdays, active: input.active !== false };
 }
 
 module.exports = { ARRIVAL_TIMES, schoolClock, validDate, daySettings, defaultDay, defaultSettings,

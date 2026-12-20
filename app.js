@@ -35,20 +35,14 @@ function applyFeatures(next) {
     const label = input.closest('label');
     label?.classList.toggle('out-of-stock', Boolean(missing));
     input.setAttribute('aria-disabled', String(Boolean(missing)));
+    input.disabled = Boolean(missing);
+    if (label) label.title = missing || '';
     if (missing && input.checked) input.checked = false;
   });
   updateCards();
   weeklyOpen.hidden = !features.weeklyEnabled || Boolean(activeOrder) || !weeklyView.hidden;
   document.querySelector('#arrival-callout').hidden = !features.arrivalEnabled;
 }
-
-form.addEventListener('click', event => {
-  const input = event.target.closest('label')?.querySelector('input[type="radio"]');
-  const missing = input && unavailableChoice(input);
-  if (!missing) return;
-  event.preventDefault();
-  GrauerSchedules.notice(missing, input.closest('label'));
-});
 
 function selected(name) {
   return form.querySelector('input[name="' + name + '"]:checked')?.value;
@@ -65,7 +59,7 @@ function updateCards() {
     const group = document.getElementById(id);
     group.hidden = !show;
     group.disabled = !show;
-    group.querySelector('input').required = show;
+    group.querySelectorAll('input').forEach(input => { input.required = show; });
     if (!show) group.querySelectorAll('input').forEach(input => { input.checked = false; });
   }
 }
@@ -89,6 +83,18 @@ function animateError(element) {
   void element.offsetWidth;
   element.classList.add('error-pop');
 }
+
+async function copyPageLink(link) {
+  try {
+    await navigator.clipboard.writeText(link.href);
+    GrauerSchedules.notice('Link copied.');
+  } catch {
+    window.prompt('Copy this link to keep it:', link.href);
+  }
+}
+
+document.querySelector('#copy-feedback-link').addEventListener('click', () => copyPageLink(document.querySelector('#feedback-link')));
+document.querySelector('#copy-schedule-link').addEventListener('click', () => copyPageLink(document.querySelector('#weekly-manage-link')));
 
 async function loadAvailability() {
   const submit = form.querySelector('button[type="submit"]');
@@ -165,6 +171,7 @@ form.addEventListener('submit', async event => {
     document.querySelector('#feedback-link').href = '/?feedback=' + encodeURIComponent(activeOrder.id) + (activeOrder.demo ? '&demo=1' : '');
     document.querySelector('#success-copy').textContent = activeOrder.demo ? 'This practice order appears on the demo staff board.' : 'We’ve sent your order to the counter. Pay when you pick it up.';
     document.querySelector('#feedback-link').hidden = features.feedbackEnabled === false;
+    document.querySelector('#copy-feedback-link').hidden = features.feedbackEnabled === false;
     document.querySelector('#feedback-prompt').hidden = features.feedbackEnabled === false;
     weeklyOpen.hidden = true;
     form.hidden = true;
@@ -243,6 +250,7 @@ function showSchedule(schedule) {
   const link = document.querySelector('#weekly-manage-link');
   link.href = '/?schedule=' + encodeURIComponent(schedule.id) + (scheduleDemo ? '&demo=1' : '');
   link.hidden = false;
+  document.querySelector('#copy-schedule-link').hidden = false;
 }
 
 weeklyOpen.addEventListener('click', () => {
@@ -253,6 +261,7 @@ document.querySelector('#weekly-back').addEventListener('click', () => { locatio
 weeklyForm.addEventListener('submit', async event => {
   event.preventDefault();
   const details = GrauerSchedules.read(weeklyForm);
+  if (!details.weekdays.length) return GrauerSchedules.notice('Choose at least one weekday.', weeklyForm.querySelector('.schedule-days'));
   const missing = GrauerSchedules.missing(details, features.stock);
   if (missing) return GrauerSchedules.notice(missing, weeklyForm.querySelector('button[type="submit"]'));
   const result = document.querySelector('#weekly-result');

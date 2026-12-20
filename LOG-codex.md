@@ -38,3 +38,6 @@
 
 ## 2026-12-19
 - Added a 220 ms fade and slight upward movement when creamer and sweetener options appear. Existing reduced-motion rules apply.
+
+## 2026-12-19
+- Added weekday buttons for recurring schedules, numbered sweetener amounts and copyable feedback and management links. Improved the mobile schedule layout and retained out-of-stock styling.

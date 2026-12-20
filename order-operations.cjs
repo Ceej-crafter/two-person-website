@@ -26,9 +26,10 @@ async function materializeSchedules(store, now = new Date()) {
   const state = availability({ ...day, opens: '00:00' }, now, features);
   let created = 0;
   for (const schedule of await scope.listSchedules()) {
-    if (!schedule.active || schedule.weekday !== weekday || unavailableItem(schedule, features) ||
+    const days = schedule.weekdays || [schedule.weekday];
+    if (weekday < 1 || weekday > 5 || !schedule.active || !days.includes(weekday) || unavailableItem(schedule, features) ||
         !state.times.includes(schedule.arrivalTime)) continue;
-    const { weekday: ignoredDay, active: ignoredActive, id: scheduleId, createdAt, ...details } = schedule;
+    const { weekday: ignoredDay, weekdays: ignoredDays, active: ignoredActive, id: scheduleId, createdAt, ...details } = schedule;
     const order = { ...details, id: occurrenceId(scheduleId, clock.date), scheduleId, orderDate: clock.date,
       pricePerCup: 5, totalPrice: details.quantity * 5, status: 'ordered', createdAt: now.toISOString(),
       arrivedAt: null, completedAt: null, readyAt: null, paidAt: null, demo: features.demoMode };
@@ -111,6 +112,10 @@ async function handleOrders({ method, path, query, body }, store) {
       }
       if (method === 'PUT') {
         const schedule = await scheduleScope.updateSchedule(id, current => {
+          if (Object.keys(body).length === 1 && body.active === false) {
+            current.active = false;
+            return;
+          }
           const updated = scheduleDetails({ ...current, ...body });
           if (updated.active && !current.active) {
             const missing = unavailableItem(updated, features);
