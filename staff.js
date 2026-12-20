@@ -18,6 +18,8 @@ const todayButton = document.querySelector('#sales-today');
 const periodButtons = [...document.querySelectorAll('[data-period]')];
 let salesPeriod = 'day';
 let latestOrders = [];
+let staffDemo = false;
+let staffFeatures = { stock: {} };
 const money = new Intl.NumberFormat(undefined, { style: 'currency', currency: 'USD' });
 let staffPin = sessionStorage.getItem('grauer-grounds-staff-pin') || '';
 let refreshTimer = null;
@@ -210,7 +212,7 @@ function renderOrders(orders) {
       order.paidAt ? ['unpaid', 'Mark unpaid'] : ['paid', 'Mark paid'],
     ].filter(Boolean).map(([action, label]) =>
       `<button class="complete-button" type="button" data-order="${escapeHtml(order.id)}" data-action="${action}">${label}</button>`
-    ).join('') + (complete ? `<a class="complete-button feedback-share" href="/?feedback=${encodeURIComponent(order.id)}" target="_blank" rel="noopener">Feedback link</a>` : '');
+    ).join('') + (complete && staffFeatures.feedbackEnabled !== false ? `<a class="complete-button feedback-share" href="/?feedback=${encodeURIComponent(order.id)}${order.demo ? '&demo=1' : ''}" target="_blank" rel="noopener">Feedback link</a>` : '');
     const motionClass = newlyArrived.has(order.id) ? 'is-new-arrival' : justCompleted.has(order.id) ? 'is-complete-pulse' : '';
     return `<article class="staff-order ${arrived ? 'is-arrived' : ''} ${complete ? 'is-complete' : ''} ${upcoming ? 'is-upcoming' : ''} ${overdue ? 'is-overdue' : ''} ${motionClass}">
       <div><h2>${escapeHtml(order.name)} <span class="status-pill ${statusClass}">${status}</span></h2><div class="order-meta"><strong>${escapeHtml(order.arrivalTime || 'No pickup time')}</strong> · ${escapeHtml(orderDay(order))}${upcoming ? ' · Due soon' : overdue ? ' · Overdue' : ''}<br>Ordered ${timeLabel(order.createdAt)}${arrivalNote}</div></div>
@@ -229,6 +231,8 @@ async function loadOrders() {
     const response = await fetch('/api/staff/orders', { headers: { 'X-Staff-Pin': staffPin }, cache: 'no-store' });
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || 'Could not load the board.');
+    staffDemo = Boolean(result.demo);
+    document.querySelector('#staff-demo-notice').hidden = !staffDemo;
     const arrivals = new Set(result.orders.filter((order) => order.status === 'arrived').map((order) => order.id));
     const newArrival = [...arrivals].some((id) => !previousArrivals.has(id));
     for (const id of arrivals) if (!previousArrivals.has(id)) newlyArrived.add(id);
@@ -252,6 +256,9 @@ async function loadOrders() {
 }
 
 async function updateOrder(button) {
+  const current = latestOrders.find(order => order.id === button.dataset.order);
+  const missing = current && button.dataset.action === 'ready' && GrauerSchedules.missing(current, staffFeatures.stock);
+  if (missing) return GrauerSchedules.notice(missing, button);
   button.disabled = true;
   const label = button.textContent;
   button.textContent = 'Saving…';
@@ -283,6 +290,7 @@ async function startBoard(pin) {
     sessionStorage.setItem('grauer-grounds-staff-pin', staffPin);
     gate.hidden = true;
     board.hidden = false;
+    await loadFeatures();
     await loadDay();
     clearInterval(refreshTimer);
     refreshTimer = setInterval(loadOrders, 5000);
@@ -292,6 +300,7 @@ async function startBoard(pin) {
 const dayForm = document.querySelector('#day-form');
 const dayDate = document.querySelector('#day-date');
 const dayCutoff = document.querySelector('#day-cutoff');
+const dayOpens = document.querySelector('#day-opens');
 const dayClosed = document.querySelector('#day-closed');
 const dayMessage = document.querySelector('#day-message');
 const dayResult = document.querySelector('#day-result');
@@ -306,6 +315,7 @@ async function loadDay() {
     const data = await response.json();
     if (!response.ok) throw new Error(data.error);
     dayCutoff.value = data.day.cutoff;
+    dayOpens.value = data.day.opens || '00:00';
     dayClosed.checked = data.day.closed;
     dayMessage.value = data.day.message;
   } catch (error) {
@@ -320,7 +330,7 @@ dayForm.addEventListener('submit', async event => {
   try {
     const response = await fetch('/api/staff/day', {
       method: 'POST', headers: { 'X-Staff-Pin': staffPin, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ date: dayDate.value, cutoff: dayCutoff.value,
+      body: JSON.stringify({ date: dayDate.value, opens: dayOpens.value, cutoff: dayCutoff.value,
         closed: dayClosed.checked, message: dayMessage.value }),
     });
     const data = await response.json();
@@ -370,6 +380,8 @@ function selectTab(tab) {
     item.tabIndex = selected ? 0 : -1;
     document.getElementById('panel-' + item.dataset.tab).hidden = !selected;
   }
+  if (tab.dataset.tab === 'schedules') loadSchedules();
+  if (tab.dataset.tab === 'settings') loadFeatures();
 }
 tabs.forEach((tab, index) => {
   tab.addEventListener('click', () => selectTab(tab));
@@ -432,7 +444,8 @@ function renderHistory() {
     '</p><p>' + escapeHtml(orderDay(order)) + ' · ' + escapeHtml(order.arrivalTime || 'No pickup time') +
     ' · ' + (order.status === 'complete' ? 'Delivered' : order.readyAt ? 'Ready' : 'Active') +
     ' · ' + (order.paidAt ? 'Paid' : 'Unpaid') + ' · $' + orderAmount(order) + '</p>' +
-    (order.notes ? '<p>Notes: ' + escapeHtml(order.notes) + '</p>' : '') + '</article>'
+    (order.notes ? '<p>Notes: ' + escapeHtml(order.notes) + '</p>' : '') +
+    (order.status === 'complete' ? '<button class="complete-button" type="button" data-delete-order="' + escapeHtml(order.id) + '">Delete from history</button>' : '') + '</article>'
   ).join('') || '<p class="chart-empty">No orders match these filters.</p>';
   historyMore.hidden = matches.length <= historyLimit;
 }
@@ -444,6 +457,134 @@ historyFields.forEach(field => field.addEventListener('input', () => {
 historyMore.addEventListener('click', () => {
   historyLimit += 25;
   renderHistory();
+});
+
+
+const featureForm = document.querySelector('#features-form');
+const featureKeys = ['orderingEnabled', 'weeklyEnabled', 'feedbackEnabled', 'arrivalEnabled', 'demoMode'];
+const stockKeys = ['light', 'dark', 'dairy', 'oat', 'cane', 'stevia'];
+const scheduleForm = document.querySelector('#staff-schedule-form');
+const scheduleDialog = document.querySelector('#schedule-dialog');
+let editingSchedule = null;
+let staffSchedules = [];
+
+async function staffRequest(path, options = {}) {
+  const response = await fetch(path, { ...options, cache: 'no-store',
+    headers: { 'X-Staff-Pin': staffPin, ...(options.body ? { 'Content-Type': 'application/json' } : {}), ...options.headers } });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || 'Could not save changes.');
+  return data;
+}
+
+async function loadFeatures() {
+  try {
+    const data = await staffRequest('/api/staff/features');
+    staffFeatures = data.features;
+    for (const key of featureKeys) featureForm.elements[key].checked = staffFeatures[key];
+    for (const key of stockKeys) featureForm.elements[key].checked = staffFeatures.stock[key];
+    featureForm.elements.defaultOpens.value = staffFeatures.defaultOpens;
+    featureForm.elements.defaultCutoff.value = staffFeatures.defaultCutoff;
+    document.querySelector('#staff-demo-notice').hidden = !staffFeatures.demoMode;
+  } catch (error) { GrauerSchedules.notice(error.message); }
+}
+
+featureForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  const values = Object.fromEntries(featureKeys.map(key => [key, featureForm.elements[key].checked]));
+  values.defaultOpens = featureForm.elements.defaultOpens.value;
+  values.defaultCutoff = featureForm.elements.defaultCutoff.value;
+  values.stock = Object.fromEntries(stockKeys.map(key => [key, featureForm.elements[key].checked]));
+  const result = document.querySelector('#features-result');
+  try {
+    await staffRequest('/api/staff/features', { method: 'POST', body: JSON.stringify(values) });
+    await loadFeatures();
+    await loadOrders();
+    result.textContent = 'Store controls saved.';
+  } catch (error) {
+    result.textContent = error.message;
+    GrauerSchedules.notice(error.message, featureForm.querySelector('button'));
+  }
+  result.hidden = false;
+});
+
+async function loadSchedules() {
+  const list = document.querySelector('#schedule-list');
+  try {
+    const data = await staffRequest('/api/staff/schedules');
+    staffSchedules = data.schedules;
+    list.innerHTML = staffSchedules.map(schedule => {
+      const missing = GrauerSchedules.missing(schedule, staffFeatures.stock);
+      return '<article class="history-card"><h3>' + escapeHtml(schedule.name) + ' · ' + Number(schedule.quantity) +
+        ' cups</h3><p>' + escapeHtml(GrauerSchedules.days[schedule.weekday]) + ' · ' + escapeHtml(schedule.arrivalTime) +
+        ' · ' + (schedule.active ? 'Active' : 'Paused') + '</p><p>' + escapeHtml(coffeeLabel(schedule)) + '</p>' +
+        (missing ? '<p class="stock-warning">' + escapeHtml(missing) + ' This schedule will be skipped while unavailable.</p>' : '') +
+        '<div class="order-actions"><button class="complete-button" data-schedule-edit="' + schedule.id + '">Edit</button>' +
+        '<button class="complete-button" data-schedule-toggle="' + schedule.id + '">' + (schedule.active ? 'Pause' : 'Resume') + '</button>' +
+        '<button class="complete-button" data-schedule-delete="' + schedule.id + '">Delete</button>' +
+        '<a class="complete-button feedback-share" href="/?schedule=' + schedule.id + (schedule.demo ? '&demo=1' : '') + '">Management link</a></div></article>';
+    }).join('') || '<p class="chart-empty">No weekly schedules yet.</p>';
+  } catch (error) { list.textContent = error.message; }
+}
+
+document.querySelector('#schedule-list').addEventListener('click', async event => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  const id = button.dataset.scheduleEdit || button.dataset.scheduleToggle || button.dataset.scheduleDelete;
+  const schedule = staffSchedules.find(item => item.id === id);
+  if (!schedule) return;
+  if (button.dataset.scheduleEdit) {
+    if (!scheduleForm.dataset.mounted) {
+      GrauerSchedules.mount(document.querySelector('#staff-schedule-fields'), () => staffFeatures.stock);
+      scheduleForm.dataset.mounted = 'true';
+    }
+    editingSchedule = schedule;
+    GrauerSchedules.fill(scheduleForm, schedule);
+    scheduleDialog.showModal();
+    return;
+  }
+  if (button.dataset.scheduleDelete && !confirm('Delete this weekly schedule? Existing orders will remain.')) return;
+  const missing = button.dataset.scheduleToggle && !schedule.active && GrauerSchedules.missing(schedule, staffFeatures.stock);
+  if (missing) return GrauerSchedules.notice(missing, button);
+  try {
+    await staffRequest('/api/staff/schedules/' + id, button.dataset.scheduleDelete ? { method: 'DELETE' } : {
+      method: 'PUT', body: JSON.stringify({ active: !schedule.active }),
+    });
+    await loadSchedules();
+    GrauerSchedules.notice(button.dataset.scheduleDelete ? 'Schedule deleted.' : 'Schedule updated.');
+  } catch (error) { GrauerSchedules.notice(error.message, button); }
+});
+
+scheduleForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (!editingSchedule) return;
+  const value = GrauerSchedules.read(scheduleForm);
+  const missing = GrauerSchedules.missing(value, staffFeatures.stock);
+  if (missing) return GrauerSchedules.notice(missing, scheduleForm.querySelector('button'));
+  try {
+    await staffRequest('/api/staff/schedules/' + editingSchedule.id, { method: 'PUT', body: JSON.stringify(value) });
+    scheduleDialog.close();
+    await loadSchedules();
+    GrauerSchedules.notice('Schedule saved.');
+  } catch (error) { GrauerSchedules.notice(error.message, scheduleForm.querySelector('button')); }
+});
+document.querySelector('#schedule-cancel').addEventListener('click', () => scheduleDialog.close());
+
+document.querySelector('#history-list').addEventListener('click', async event => {
+  const button = event.target.closest('[data-delete-order]');
+  if (!button || !confirm('Permanently delete this delivered order? Its sales will be removed from earnings.')) return;
+  try {
+    await staffRequest('/api/staff/orders/' + button.dataset.deleteOrder, { method: 'DELETE' });
+    await loadOrders();
+    GrauerSchedules.notice('Order removed from history.');
+  } catch (error) { GrauerSchedules.notice(error.message, button); }
+});
+document.querySelector('#clear-history').addEventListener('click', async event => {
+  if (!confirm('Permanently delete all delivered orders in the current ' + (staffDemo ? 'demo' : 'live') + ' history? Their sales will be removed from earnings.')) return;
+  try {
+    const result = await staffRequest('/api/staff/history', { method: 'DELETE' });
+    await loadOrders();
+    GrauerSchedules.notice(result.deleted + ' delivered orders removed.');
+  } catch (error) { GrauerSchedules.notice(error.message, event.currentTarget); }
 });
 
 if (staffPin) startBoard(staffPin);

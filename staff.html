@@ -9,6 +9,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/styles.css">
+    <script src="/schedule-ui.js" defer></script>
     <script src="/staff.js" defer></script>
   </head>
   <body>
@@ -30,9 +31,11 @@
       </form>
       <p class="staff-error" id="staff-error" role="alert" hidden></p>
       <section id="board" hidden>
+        <p id="staff-demo-notice" class="ordering-notice is-closed" role="status" hidden>Demo mode is on. You are viewing practice records.</p>
         <nav class="staff-tabs" role="tablist" aria-label="Staff sections">
           <button id="tab-pickups" role="tab" aria-controls="panel-pickups" aria-selected="true" data-tab="pickups">Pickups</button>
           <button id="tab-history" role="tab" aria-controls="panel-history" aria-selected="false" tabindex="-1" data-tab="history">Order history</button>
+          <button id="tab-schedules" role="tab" aria-controls="panel-schedules" aria-selected="false" tabindex="-1" data-tab="schedules">Weekly schedules</button>
           <button id="tab-earnings" role="tab" aria-controls="panel-earnings" aria-selected="false" tabindex="-1" data-tab="earnings">Earnings</button>
           <button id="tab-feedback" role="tab" aria-controls="panel-feedback" aria-selected="false" tabindex="-1" data-tab="feedback">Feedback</button>
           <button id="tab-settings" role="tab" aria-controls="panel-settings" aria-selected="false" tabindex="-1" data-tab="settings">Daily settings</button>
@@ -46,6 +49,7 @@
           <section class="daily-sales">
             <h2>Order history</h2>
             <p>Find past and current orders by their saved choices.</p>
+            <button id="clear-history" class="complete-button" type="button">Delete delivered history</button>
             <div class="history-filters">
               <label class="field-block"><span class="field-label">Search</span><input id="history-search" class="text-input" placeholder="Name or notes"></label>
               <label class="field-block"><span class="field-label">Pickup date</span><input id="history-date" class="text-input" type="date"></label>
@@ -59,6 +63,19 @@
           <p id="history-count" class="sales-caption"></p>
           <div id="history-list" class="order-list"></div>
           <button id="history-more" class="complete-button" type="button" hidden>Show more</button>
+        </section>
+        <section id="panel-schedules" role="tabpanel" aria-labelledby="tab-schedules" hidden>
+          <section class="daily-sales"><h2>Weekly schedules</h2><p>Manage recurring orders. Changes apply to future generated orders.</p>
+            <div id="schedule-list" class="order-list"></div>
+          </section>
+          <dialog id="schedule-dialog">
+            <form id="staff-schedule-form">
+              <h2>Edit weekly schedule</h2>
+              <div id="staff-schedule-fields"></div>
+              <div class="weekly-manage"><button class="complete-button" type="submit">Save changes</button>
+                <button class="complete-button" id="schedule-cancel" type="button">Cancel</button></div>
+            </form>
+          </dialog>
         </section>
         <section id="panel-earnings" role="tabpanel" aria-labelledby="tab-earnings" hidden>
         <section class="daily-sales" aria-label="Earnings tracker">
@@ -98,12 +115,37 @@
         </section>
         </section>
         <section id="panel-settings" role="tabpanel" aria-labelledby="tab-settings" hidden>
+          <section class="daily-sales">
+            <h2>Store controls</h2>
+            <form id="features-form" class="feature-form">
+              <label><input type="checkbox" name="orderingEnabled"> Accept orders</label>
+              <label><input type="checkbox" name="weeklyEnabled"> Weekly schedule button and generation</label>
+              <label><input type="checkbox" name="feedbackEnabled"> Customer feedback</label>
+              <label><input type="checkbox" name="arrivalEnabled"> “I’m here” button</label>
+              <label><input type="checkbox" name="demoMode"> Demo mode</label>
+              <p>Demo mode opens ordering at any time and uses separate practice records.</p>
+              <h3>Default ordering hours</h3>
+              <label>Opens <input type="time" name="defaultOpens" max="08:39" required></label>
+              <label>Closes <input type="time" name="defaultCutoff" max="08:40" required></label>
+              <p>Pacific time. A date in Daily settings can override these hours.</p>
+              <h3>Available ingredients</h3>
+              <label><input type="checkbox" name="light"> Light roast</label>
+              <label><input type="checkbox" name="dark"> Dark roast</label>
+              <label><input type="checkbox" name="dairy"> Dairy cream</label>
+              <label><input type="checkbox" name="oat"> Oat creamer</label>
+              <label><input type="checkbox" name="cane"> Raw cane sugar</label>
+              <label><input type="checkbox" name="stevia"> Stevia</label>
+              <button class="complete-button" type="submit">Save store controls</button>
+            </form>
+            <p id="features-result" role="status" hidden></p>
+          </section>
         <section class="daily-sales" aria-labelledby="day-title">
           <h2 id="day-title">Daily ordering</h2>
           <p>Manage the cutoff or close ordering for a school day. Times are Pacific.</p>
           <form id="day-form" class="day-form">
             <label class="field-block"><span class="field-label">School date</span><input class="text-input" id="day-date" type="date" required></label>
-            <label class="field-block"><span class="field-label">Order cutoff</span><input class="text-input" id="day-cutoff" type="time" max="08:35" required></label>
+            <label class="field-block"><span class="field-label">Ordering opens</span><input class="text-input" id="day-opens" type="time" max="08:39" required></label>
+            <label class="field-block"><span class="field-label">Order cutoff</span><input class="text-input" id="day-cutoff" type="time" max="08:40" required></label>
             <label class="closed-check"><input id="day-closed" type="checkbox"> Close ordering for this date</label>
             <label class="field-block day-message"><span class="field-label">Message when closed</span><input class="text-input" id="day-message" maxlength="160" placeholder="Ordering is closed today."></label>
             <button class="complete-button" type="submit">Save daily settings</button>

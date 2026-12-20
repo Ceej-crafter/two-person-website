@@ -10,11 +10,22 @@ creamer, sweetener, pickup time, vehicle details and notes. All cups in an
 order share the same recipe. Customers can save their receipt's feedback
 link and submit a rating after pickup.
 
-The staff page at `/staff` has tabs for pickups, order history, earnings,
-feedback and daily settings. Staff can mark readiness, delivery and payment
-separately. Ordering defaults to weekdays before 8:00 AM Pacific for that
-day's pickup. Staff can change the cutoff or close a date in Daily settings.
-Orders are not automatically capped per slot.
+The staff page at `/staff` has tabs for pickups, history, earnings, feedback,
+weekly schedules and settings. Staff can mark readiness, delivery and payment
+separately. Ordering defaults to weekdays from midnight until 8:40 AM Pacific,
+with pickup slots from 8:00–8:40 AM in five-minute steps. Staff can change
+default hours, override a date, or close ordering. The cutoff cannot exceed
+8:40 AM. Orders are not automatically capped per slot.
+
+Settings also control ordering, weekly schedules, feedback, arrival notices,
+demo mode and ingredient availability. Unavailable ingredients show a short
+warning when selected. Weekly schedules create orders for the matching day
+automatically while service is open. Paused schedules and unavailable recipes
+are skipped. Changing a schedule leaves already-created orders unchanged.
+
+Demo orders and schedules are kept separate from live records. Deleting a
+delivered order removes it from history and earnings. Staff settings are saved
+to the server and apply to other visitors after refresh.
 
 See [ROLLOUT-PLAN.md](ROLLOUT-PLAN.md) for the staff trial, two-week family
 trial, regular service and pickup timing plan.
@@ -25,14 +36,17 @@ For local use, run the Node server from this folder:
 STAFF_PIN='your-private-pin' node server.js
 ```
 
-Orders are stored in `data/orders.json`, which is ignored by Git. The staff PIN
+Local orders are stored in `data/orders.json` and settings and schedules in
+`data/operations.json`. Local data is ignored by Git. The staff PIN
 must be provided through the environment and is not included in the source.
 
 ## Netlify deployment
 
 Import this repository into Netlify. The included `netlify.toml` builds the
-public files and deploys the order function. Netlify Blobs stores each order
-across deploys. The staff dashboard is at `/staff`. The function expects the
+public files and deploys the order and scheduled weekly functions. Netlify Blobs
+stores orders, schedules and settings across deploys. The scheduled function
+runs near midnight Pacific on the published site; opening the staff board
+also checks for eligible weekly orders. The staff dashboard is at `/staff`. The function expects the
 existing `STAFF_PIN` environment value to be configured in the Netlify project.
 
 The local Node server still uses `data/orders.json`. Local records are separate

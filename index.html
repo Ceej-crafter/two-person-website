@@ -9,6 +9,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/styles.css">
+    <script src="/schedule-ui.js" defer></script>
     <script src="/app.js" defer></script>
   </head>
   <body>
@@ -44,6 +45,7 @@
       <section class="order-panel" aria-labelledby="order-title">
         <div class="panel-heading"><h2 id="order-title">Your order</h2><p>$5 each</p></div>
         <p class="ordering-notice" id="ordering-notice" role="status" hidden></p>
+        <button class="weekly-link" id="weekly-open" type="button" hidden>Plan a weekly order <span aria-hidden="true">→</span></button>
         <form id="order-form">
           <label class="field-label" for="name">Name <span class="required">*</span></label>
           <input class="text-input" id="name" name="name" maxlength="50" autocomplete="name" placeholder="Name for pickup" required>
@@ -123,14 +125,30 @@
           <p class="form-footnote">Pay at pickup. No payment is collected here.</p>
         </form>
 
+        <section id="weekly-view" hidden>
+          <button class="text-button" id="weekly-back" type="button">← Back to ordering</button>
+          <h2>Weekly coffee</h2>
+          <p>Choose a day and time. We’ll add your order to the pickup board each week while ordering is available.</p>
+          <form id="weekly-form">
+            <div id="weekly-fields"></div>
+            <button class="primary-button" type="submit">Save weekly schedule</button>
+            <div class="weekly-manage" id="weekly-manage" hidden>
+              <button class="complete-button" id="weekly-pause" type="button">Pause schedule</button>
+              <button class="complete-button" id="weekly-delete" type="button">Delete schedule</button>
+            </div>
+          </form>
+          <p id="weekly-result" role="status" hidden></p>
+          <a id="weekly-manage-link" class="text-button" hidden>Save this link to manage your schedule</a>
+        </section>
+
         <section class="success-view" id="success-view" hidden aria-live="polite">
           <div class="success-icon" aria-hidden="true">✓</div>
           <p class="eyebrow">We’ve got it</p>
           <h2>You’re all set, <span id="success-name"></span>.</h2>
-          <p class="success-copy">We’ve sent your order to the counter. Pay when you pick it up.</p>
+          <p class="success-copy" id="success-copy">We’ve sent your order to the counter. Pay when you pick it up.</p>
           <div class="order-summary" id="order-summary"></div>
           <p><a id="feedback-link" class="text-button" href="#">Save your feedback link</a></p>
-          <p class="form-footnote">Our promise is to make your perfect cup. Come back after pickup and tell us how we did.</p>
+          <p class="form-footnote" id="feedback-prompt">Our promise is to make your perfect cup. Come back after pickup and tell us how we did.</p>
           <div class="arrival-callout" id="arrival-callout">
             <div><strong>Here already?</strong><span>Give us a heads-up and we’ll see you on the staff board.</span></div>
             <button class="arrival-button" id="arrived-button" type="button">I’m here</button>

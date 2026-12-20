@@ -140,6 +140,22 @@ a { color: inherit; }
 .sweet-options .cream-option { padding: 6px; text-align: center; }
 .ordering-notice { padding: 11px 13px; border: 1px solid var(--rule); border-radius: 8px; color: var(--muted); font-size: 13px; }
 .ordering-notice.is-closed { border-color: #d6a799; color: var(--error); background: #f5e9e5; }
+.weekly-link { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; margin-bottom: 18px; padding: 0 13px; border: 1px solid var(--control-outline); border-radius: 8px; background: var(--surface); color: var(--hazelnut); font-weight: 700; font-size: 13px; }
+#weekly-view h2 { font: 600 32px/1 var(--display); margin: 16px 0 8px; }
+#weekly-view > p, .feature-form p { color: var(--muted); font-size: 13px; line-height: 1.5; }
+.schedule-fields { margin-top: 14px; row-gap: 14px; }
+.weekly-manage, .feature-form { display: flex; flex-wrap: wrap; gap: 10px; }
+.weekly-manage { margin-top: 14px; }
+.feature-form { align-items: center; }
+.feature-form label { display: flex; align-items: center; gap: 7px; padding: 8px 11px; border: 1px solid var(--rule); border-radius: 7px; font-size: 13px; }
+.feature-form input { accent-color: var(--hazelnut); }
+.feature-form p, .feature-form h3 { flex-basis: 100%; margin: 3px 0; }
+.out-of-stock { opacity: .55; border-style: dashed; cursor: not-allowed; }
+.stock-warning { color: var(--error) !important; }
+.notice-popup { position: fixed; z-index: 30; left: 50%; bottom: 22px; width: max-content; max-width: calc(100% - 32px); padding: 11px 16px; border-radius: 8px; background: var(--ink); color: var(--surface); font-size: 13px; font-weight: 600; opacity: 0; transform: translate(-50%, 10px); pointer-events: none; transition: opacity 160ms ease, transform 160ms ease; }
+.notice-popup.visible { opacity: 1; transform: translate(-50%, 0); }
+dialog { width: min(540px, calc(100% - 32px)); max-height: 85vh; overflow: auto; padding: 22px; border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); color: var(--ink); }
+dialog::backdrop { background: rgba(48, 35, 27, .38); }
 #feedback-view h2, .daily-sales > h2 { margin: 0 0 8px; font: 600 30px/1 var(--display); }
 #feedback-view > p:not(.eyebrow), .daily-sales > p { color: var(--muted); font-size: 13px; line-height: 1.5; }
 #feedback-form { margin-top: 20px; }

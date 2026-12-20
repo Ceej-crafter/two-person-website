@@ -1,4 +1,4 @@
-const ARRIVAL_TIMES = ['8:10 AM', '8:15 AM', '8:20 AM', '8:25 AM', '8:30 AM', '8:35 AM', '8:40 AM'];
+const ARRIVAL_TIMES = ['8:00 AM', '8:05 AM', '8:10 AM', '8:15 AM', '8:20 AM', '8:25 AM', '8:30 AM', '8:35 AM', '8:40 AM'];
 const SCHOOL_ZONE = 'America/Los_Angeles';
 
 function text(value, max = 80) {
@@ -25,32 +25,71 @@ function minutes(time) {
   return match ? (Number(match[1]) % 12 + (match[3] === 'PM' ? 12 : 0)) * 60 + Number(match[2]) : -1;
 }
 
+function validTime(value) {
+  return /^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(value) && value <= '08:40';
+}
+
 function daySettings(input) {
   const date = text(input.date, 10);
+  const opens = text(input.opens || '00:00', 5);
   const cutoff = text(input.cutoff, 5);
   if (!validDate(date)) throw new Error('Choose a valid date.');
-  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(cutoff) || cutoff > '08:35') {
-    throw new Error('Choose a cutoff at or before 8:35 AM.');
+  if (!validTime(opens) || !validTime(cutoff) || opens >= cutoff) {
+    throw new Error('Choose opening and closing times in order, ending by 8:40 AM.');
   }
-  return { date, cutoff, closed: Boolean(input.closed), message: text(input.message, 160) };
+  return { date, opens, cutoff, closed: Boolean(input.closed), message: text(input.message, 160) };
 }
 
-function defaultDay(date) {
+function defaultDay(date, features = defaultSettings()) {
   const weekday = new Date(date + 'T12:00:00Z').getUTCDay();
-  return { date, cutoff: '08:00', closed: weekday === 0 || weekday === 6, message: '' };
+  return { date, opens: features.defaultOpens, cutoff: features.defaultCutoff, closed: weekday === 0 || weekday === 6, message: '' };
 }
 
-function availability(settings, now = new Date()) {
+function defaultSettings() {
+  return { orderingEnabled: true, weeklyEnabled: true, feedbackEnabled: true, arrivalEnabled: true, demoMode: false,
+    defaultOpens: '00:00', defaultCutoff: '08:40',
+    stock: { light: true, dark: true, dairy: true, oat: true, cane: true, stevia: true } };
+}
+
+function featureSettings(input) {
+  const defaults = defaultSettings();
+  const result = Object.fromEntries(Object.keys(defaults).filter(key => typeof defaults[key] === 'boolean')
+    .map(key => [key, typeof input[key] === 'boolean' ? input[key] : defaults[key]]));
+  result.defaultOpens = input.defaultOpens || defaults.defaultOpens;
+  result.defaultCutoff = input.defaultCutoff || defaults.defaultCutoff;
+  if (!validTime(result.defaultOpens) || !validTime(result.defaultCutoff) || result.defaultOpens >= result.defaultCutoff) {
+    throw new Error('Choose opening and closing times in order, ending by 8:40 AM.');
+  }
+  result.stock = Object.fromEntries(Object.keys(defaults.stock)
+    .map(key => [key, typeof input.stock?.[key] === 'boolean' ? input.stock[key] : true]));
+  return result;
+}
+
+function unavailableItem(order, features) {
+  const labels = { light: 'Light roast', dark: 'Dark roast', dairy: 'Dairy cream', oat: 'Oat creamer',
+    cane: 'Raw cane sugar', stevia: 'Stevia' };
+  const items = [order.roast, order.cream !== 'none' && order.creamType, order.sweetener];
+  const missing = items.find(item => item && item !== 'none' && features.stock[item] === false);
+  return missing ? labels[missing] + ' is out of stock today.' : '';
+}
+
+function availability(settings, now = new Date(), features = defaultSettings()) {
   const clock = schoolClock(now);
-  const day = settings || defaultDay(clock.date);
+  const day = settings || defaultDay(clock.date, features);
+  const opens = day.opens || '00:00';
+  const cutoff = day.cutoff > '08:40' ? '08:40' : day.cutoff;
   const [hour, minute] = clock.time.split(':').map(Number);
   const currentMinute = hour * 60 + minute;
-  const cutoffMinute = Number(day.cutoff.slice(0, 2)) * 60 + Number(day.cutoff.slice(3));
-  const times = ARRIVAL_TIMES.filter(time => minutes(time) >= currentMinute + 5);
-  const closed = day.closed || currentMinute >= cutoffMinute || !times.length;
-  const reason = day.closed ? (day.message || 'Ordering is closed today.') :
-    closed ? 'Today’s ordering cutoff has passed.' : '';
-  return { date: clock.date, cutoff: day.cutoff, closed, reason, times: closed ? [] : times };
+  const times = features.demoMode ? ARRIVAL_TIMES : ARRIVAL_TIMES.filter(time => minutes(time) > currentMinute);
+  let reason = '';
+  if (!features.demoMode) {
+    if (!features.orderingEnabled) reason = 'Ordering is paused.';
+    else if (day.closed) reason = day.message || 'Ordering is closed today.';
+    else if (clock.time < opens) reason = 'Ordering opens at ' + opens + ' Pacific.';
+    else if (clock.time >= cutoff || !times.length) reason = 'Today’s ordering cutoff has passed.';
+  }
+  return { date: clock.date, opens, cutoff, closed: Boolean(reason), reason, times: reason ? [] : times,
+    features, demoMode: features.demoMode };
 }
 
 function safeOrder(input) {
@@ -85,4 +124,12 @@ function feedbackDetails(input) {
   return { rating, notes: text(input.notes, 500), submittedAt: new Date().toISOString() };
 }
 
-module.exports = { ARRIVAL_TIMES, schoolClock, validDate, daySettings, defaultDay, availability, safeOrder, feedbackDetails };
+function scheduleDetails(input) {
+  const details = safeOrder(input);
+  const weekday = Number(input.weekday);
+  if (!Number.isInteger(weekday) || weekday < 0 || weekday > 6) throw new Error('Choose a day of the week.');
+  return { ...details, weekday, active: input.active !== false };
+}
+
+module.exports = { ARRIVAL_TIMES, schoolClock, validDate, daySettings, defaultDay, defaultSettings,
+  featureSettings, unavailableItem, availability, safeOrder, scheduleDetails, feedbackDetails };

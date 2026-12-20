@@ -8,3 +8,5 @@ dist/
 data/orders.json
 
 data/days.json
+
+data/operations.json

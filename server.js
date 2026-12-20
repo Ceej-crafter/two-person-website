@@ -1,7 +1,8 @@
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
-const { handleOrders } = require('./order-operations.cjs');
+const { handleOrders, materializeSchedules } = require('./order-operations.cjs');
+const { createLocalStore } = require('./local-store.cjs');
 
 const ROOT = __dirname;
 const PUBLIC = ROOT;
@@ -11,20 +12,7 @@ const PORT = Number(process.env.PORT || 3000);
 const HOST = process.env.HOST || '0.0.0.0';
 const STAFF_PIN = process.env.STAFF_PIN;
 
-fs.mkdirSync(DATA_DIR, { recursive: true });
-if (!fs.existsSync(DATA_FILE)) fs.writeFileSync(DATA_FILE, '[]\n');
-
-function readOrders() {
-  try {
-    return JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
-  } catch {
-    return [];
-  }
-}
-
-function saveOrders(orders) {
-  fs.writeFileSync(DATA_FILE, `${JSON.stringify(orders, null, 2)}\n`);
-}
+const store = createLocalStore(DATA_DIR);
 
 function sendJson(res, status, value) {
   res.writeHead(status, {
@@ -68,40 +56,10 @@ function requireStaff(req, res) {
   return true;
 }
 
-const DAY_FILE = path.join(DATA_DIR, 'days.json');
-function readDays() {
-  return fs.existsSync(DAY_FILE) ? JSON.parse(fs.readFileSync(DAY_FILE, 'utf8')) : {};
-}
-const store = {
-  getOrder: id => readOrders().find(order => order.id === id) || null,
-  listOrders: () => readOrders(),
-  saveOrder: order => {
-    const orders = readOrders();
-    const index = orders.findIndex(item => item.id === order.id);
-    if (index < 0) orders.unshift(order);
-    else orders[index] = order;
-    saveOrders(orders);
-  },
-  updateOrder: (id, change) => {
-    const orders = readOrders();
-    const order = orders.find(item => item.id === id);
-    if (!order) return null;
-    change(order);
-    saveOrders(orders);
-    return order;
-  },
-  getDay: date => readDays()[date] || null,
-  saveDay: day => {
-    const days = readDays();
-    days[day.date] = day;
-    fs.writeFileSync(DAY_FILE, JSON.stringify(days, null, 2));
-  },
-};
-
 async function handleApi(req, res, url) {
   if (url.pathname.startsWith('/api/staff/') && !requireStaff(req, res)) return;
   try {
-    const body = req.method === 'POST' && req.headers['content-type']?.includes('application/json')
+    const body = ['POST', 'PUT'].includes(req.method) && req.headers['content-type']?.includes('application/json')
       ? await readBody(req) : {};
     const result = await handleOrders({ method: req.method, path: url.pathname, query: url.searchParams, body }, store);
     return sendJson(res, result.status, result.body);
@@ -118,6 +76,7 @@ const publicFiles = {
   '/assets/grauer-school-logo.jpg': ['assets/grauer-school-logo.jpg', 'image/jpeg'],
   '/styles.css': ['styles.css', 'text/css; charset=utf-8'],
   '/app.js': ['app.js', 'text/javascript; charset=utf-8'],
+  '/schedule-ui.js': ['schedule-ui.js', 'text/javascript; charset=utf-8'],
   '/staff.js': ['staff.js', 'text/javascript; charset=utf-8'],
 };
 
@@ -149,3 +108,5 @@ server.listen(PORT, HOST, () => {
   console.log(`Grauer Grounds is ready on http://${HOST}:${PORT}`);
   if (!STAFF_PIN) console.log('Set STAFF_PIN to enable the staff dashboard.');
 });
+
+setInterval(() => materializeSchedules(store).catch(() => {}), 60000).unref();

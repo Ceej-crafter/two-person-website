@@ -30,3 +30,8 @@
 - Did: Hid the decorative coffee photo on phone screens so the order card starts directly after the intro; kept the photo on desktop.
 - Checked: The 417 px phone preview has no horizontal overflow and shows the order form around the first half of the screen; at 1280 px the photo remains visible and loads.
 - Next: Choose and configure a hosted backend before making shared ordering live; the current project deployment is static GitHub Pages.
+
+## 2026-12-19
+- Added editable hours, weekly schedules, demo mode, stock controls and unavailable-choice feedback. Added delivered-history deletion and persistent staff settings.
+- Checked local persistence, stock rejection, weekly generation, demo isolation and history deletion using temporary data.
+- Next: measure real pickup capacity during the staff trial.

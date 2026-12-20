@@ -13,8 +13,14 @@ Statuses: ready | in progress | done | blocked.
 
 ## Tasks
 
+### Task: Add flexible ordering hours and weekly schedules
+- Status: done
+- Owner: Codex
+- Files: ordering API, customer and staff pages, deployment functions, project notes
+- Done when: staff can save ordering controls and manage history, and customers can schedule weekly pickups within the morning window.
+
 ### Task: Prepare Grauer Grounds for Netlify
-- Status: in progress
+- Status: done
 - Owner: Codex
 - Files: Netlify configuration, order API, project notes
 - Done when: the site can serve its customer and staff pages on Netlify with persistent shared orders.

@@ -22,17 +22,17 @@ participating families yourself. Keep feedback focused on the coffee.
 
 ## Phase 3 · Regular service
 
-Invite a small group of families to opt into a regular routine. Keep a
-separate, agreed list of their usual recipe, cup count and pickup time.
-Confirm changes and skips with them before preparing coffee. Add their
-confirmed orders to the daily queue and leave room for same-day orders.
-Standing orders are currently a manual arrangement. The site does not
-automatically create recurring orders or charge anyone.
+Invite a small group of families to opt into a regular routine. They can
+create a weekly schedule with their recipe, cup count and pickup time. Staff
+can review, edit, pause or delete schedules in the Weekly schedules tab.
+Eligible schedules create daily orders automatically. Confirm changes with
+families and leave room for same-day orders. Unavailable recipes are skipped.
+The site does not charge anyone.
 
 ## Pickup timing
 
-Offer the 8:10–8:40 AM slots in five-minute steps. Start with the default
-8:00 AM Pacific cutoff. Each morning, check the number of cups due in each
+Offer the 8:00–8:40 AM slots in five-minute steps. The default cutoff is
+8:40 AM Pacific. Adjust daily hours in staff settings as needed. Each morning, check the number of cups due in each
 slot on the Pickups tab. Work backward from each pickup time using the brew,
 pour and handoff times measured in the staff trial. Begin the first batch
 roughly one measured brew cycle plus handoff time before its slot. Mark
