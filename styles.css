@@ -233,6 +233,17 @@ dialog::backdrop { background: rgba(48, 35, 27, .38); }
 .success-icon { display: grid; width: 46px; height: 46px; place-items: center; margin: 0 auto 17px; border: 1px solid #bdc8b5; border-radius: 50%; background: #edf0e9; color: var(--success); font-size: 22px; animation: check-pop 440ms cubic-bezier(.2, .8, .25, 1.2) both; }
 .success-view .eyebrow { margin-bottom: 8px; }
 .success-view h2 { margin: 0; font: 600 32px/.98 var(--display); letter-spacing: -.02em; }
+.feedback-confirmed .page-shell { display: flex; justify-content: center; align-items: center; min-height: 60vh; }
+.feedback-confirmed .intro, .feedback-confirmed .site-footer { display: none; }
+.feedback-confirmed .order-panel { max-width: 520px; padding: 24px; border: 0; background: transparent; box-shadow: none; }
+.feedback-confirmation { text-align: center; animation: page-arrive 320ms ease both; }
+.feedback-check { display: grid; place-items: center; width: 58px; height: 58px; margin: 0 auto 18px; border: 1px solid #bdc8b5; border-radius: 50%; background: #edf0e9; color: var(--success); animation: check-pop 440ms cubic-bezier(.2, .8, .25, 1.2) both; }
+.feedback-check svg { width: 32px; height: 32px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 32; animation: draw-check 350ms 150ms ease both; }
+.feedback-confirmation h2 { margin: 0; font: 600 38px/1 var(--display); outline: none; }
+.feedback-confirmation p { margin: 12px 0 0; color: var(--muted); font-size: 14px; }
+.feedback-confirmation-actions { display: grid; justify-items: center; }
+.feedback-confirmation-actions .primary-button { justify-content: center; text-decoration: none; }
+@keyframes draw-check { from { stroke-dashoffset: 32; } to { stroke-dashoffset: 0; } }
 .success-copy { max-width: 34ch; margin: 12px auto 20px; color: var(--muted); font-size: 14px; line-height: 1.55; }
 .order-summary { margin-bottom: 16px; padding: 15px 17px; border: 1px solid var(--rule); border-radius: 6px; background: #f8f5ef; color: var(--muted); font-size: 13px; line-height: 1.7; text-align: left; }
 .order-summary strong { color: var(--ink); }

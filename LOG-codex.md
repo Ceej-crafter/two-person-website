@@ -53,3 +53,6 @@
 
 ## 2026-12-19
 - Added autosaving stock controls alongside pickups and a compact Coffee on repeat button above the customer form. Other staff tabs remain available.
+
+## 2026-12-19
+- Added a minimal feedback confirmation with an animated checkmark and actions to order again or submit more feedback. Staff can see each submission.

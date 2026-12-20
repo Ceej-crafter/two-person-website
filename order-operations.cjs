@@ -150,7 +150,9 @@ async function handleOrders({ method, path, query, body }, store) {
       const order = await orderScope.updateOrder(match[1], current => {
         if (match[2] === 'feedback') {
           if (current.status !== 'complete') throw Object.assign(new Error('Feedback opens after pickup.'), { status: 409 });
-          current.feedback = feedbackDetails(body);
+          const entry = feedbackDetails(body);
+          current.feedbackEntries = [...(current.feedbackEntries || (current.feedback ? [current.feedback] : [])), entry];
+          current.feedback = entry;
         } else if (current.status !== 'complete') {
           current.status = 'arrived';
           current.arrivedAt = new Date().toISOString();

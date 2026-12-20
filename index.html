@@ -170,9 +170,18 @@
               <span class="select-wrap"><select name="rating" required><option value="">Choose a rating</option><option value="5">5 · Perfect</option><option value="4">4 · Very good</option><option value="3">3 · Good</option><option value="2">2 · Could improve</option><option value="1">1 · Needs work</option></select></span>
             </label>
             <label class="field-block notes-label"><span class="field-label">What could we adjust?</span><textarea class="text-input notes-input" name="notes" maxlength="500" rows="3" placeholder="Taste, temperature, or anything else"></textarea></label>
-            <p id="feedback-result" role="status" hidden></p>
             <button class="primary-button" type="submit">Send feedback</button>
           </form>
+          <p id="feedback-result" role="status" hidden></p>
+        </section>
+        <section class="feedback-confirmation" id="feedback-confirmation" hidden>
+          <div class="feedback-check" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M7 16l6 6L25 9" /></svg></div>
+          <h2 id="feedback-confirmation-title" tabindex="-1">Feedback received</h2>
+          <p>Thanks for helping us make your next cup better.</p>
+          <div class="feedback-confirmation-actions">
+            <a class="primary-button" href="/">Order again</a>
+            <button class="text-button" id="more-feedback" type="button">Send more feedback</button>
+          </div>
         </section>
       </section>
     </main>

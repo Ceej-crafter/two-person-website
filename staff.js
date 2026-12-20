@@ -174,10 +174,10 @@ function renderOrders(orders) {
     pickupMinute(a.arrivalTime) - pickupMinute(b.arrivalTime) || new Date(a.createdAt) - new Date(b.createdAt));
   const ordered = active;
   const clock = schoolClock();
-  const feedback = orders.filter(order => order.feedback).sort((a, b) =>
-    b.feedback.submittedAt.localeCompare(a.feedback.submittedAt));
-  document.querySelector('#feedback-list').innerHTML = feedback.map(order =>
-    `<article class="feedback-entry"><strong>${escapeHtml(order.name)} · ${order.feedback.rating}/5</strong><p>${escapeHtml(order.feedback.notes || 'No comments')}</p><small>${escapeHtml(new Date(order.feedback.submittedAt).toLocaleDateString())}</small></article>`
+  const feedback = orders.flatMap(order => (order.feedbackEntries || (order.feedback ? [order.feedback] : []))
+    .map(entry => ({ ...entry, name: order.name }))).sort((a, b) => b.submittedAt.localeCompare(a.submittedAt));
+  document.querySelector('#feedback-list').innerHTML = feedback.map(entry =>
+    `<article class="feedback-entry"><strong>${escapeHtml(entry.name)} · ${entry.rating}/5</strong><p>${escapeHtml(entry.notes || 'No comments')}</p><small>${escapeHtml(new Date(entry.submittedAt).toLocaleDateString())}</small></article>`
   ).join('') || '<p class="chart-empty">Feedback will appear here after pickup.</p>';
   count.textContent = `${active.length} active ${active.length === 1 ? 'order' : 'orders'}${completed.length ? ` · ${completed.length} completed` : ''}`;
 

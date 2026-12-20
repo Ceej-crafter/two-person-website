@@ -42,3 +42,5 @@ Prune only with owner approval.
 - 2026-12-19 — Weekly schedules now store a weekdays array (Monday–Friday). Existing single-weekday schedules and legacy sweetener amounts remain readable. Customers can edit with their saved management link.
 
 - 2026-12-19 — Quick stock controls on the pickup board save through the same store settings as Daily settings.
+
+- 2026-12-19 — Feedback submissions are retained in feedbackEntries; the latest entry remains in feedback for existing records and views.

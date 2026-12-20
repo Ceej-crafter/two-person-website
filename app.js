@@ -343,14 +343,25 @@ if (feedbackId) {
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Feedback could not be saved.');
-      result.textContent = 'Thanks! Your feedback has been saved.';
       feedbackForm.reset();
+      feedbackView.hidden = true;
+      document.querySelector('#feedback-confirmation').hidden = false;
+      document.body.classList.add('feedback-confirmed');
+      document.querySelector('#feedback-confirmation-title').focus();
     } catch (error) {
       result.textContent = error.message || 'Please try again.';
-    } finally {
       result.hidden = false;
+      GrauerSchedules.notice(result.textContent, button);
+    } finally {
       button.disabled = false;
     }
+  });
+  document.querySelector('#more-feedback').addEventListener('click', () => {
+    document.body.classList.remove('feedback-confirmed');
+    document.querySelector('#feedback-confirmation').hidden = true;
+    feedbackView.hidden = false;
+    document.querySelector('#feedback-result').hidden = true;
+    feedbackForm.querySelector('select').focus();
   });
 } else if (scheduleId) {
   loadAvailability().then(loadSchedule);

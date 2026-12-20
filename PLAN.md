@@ -13,6 +13,12 @@ Statuses: ready | in progress | done | blocked.
 
 ## Tasks
 
+### Task: Simplify feedback confirmation
+- Status: done
+- Owner: Codex
+- Files: feedback page, staff feedback list, ordering API and styles
+- Result: added an animated confirmation with ordering and additional feedback actions.
+
 ### Task: Add quick stock controls and clarify weekly ordering
 - Status: done
 - Owner: Codex
