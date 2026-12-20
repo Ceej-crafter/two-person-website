@@ -35,3 +35,6 @@
 - Added editable hours, weekly schedules, demo mode, stock controls and unavailable-choice feedback. Added delivered-history deletion and persistent staff settings.
 - Checked local persistence, stock rejection, weekly generation, demo isolation and history deletion using temporary data.
 - Next: measure real pickup capacity during the staff trial.
+
+## 2026-12-19
+- Added a 220 ms fade and slight upward movement when creamer and sweetener options appear. Existing reduced-motion rules apply.

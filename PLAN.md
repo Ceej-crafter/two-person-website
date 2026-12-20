@@ -13,6 +13,12 @@ Statuses: ready | in progress | done | blocked.
 
 ## Tasks
 
+### Task: Smoothly reveal creamer options
+- Status: done
+- Owner: Codex
+- Files: styles.css
+- Result: Added a subtle reveal for creamer and sweetener options.
+
 ### Task: Add flexible ordering hours and weekly schedules
 - Status: done
 - Owner: Codex

@@ -36,3 +36,5 @@ Prune only with owner approval.
 - 2026-12-16 — Typical arrival choices are 8:10–8:40 AM in five-minute steps. Cream starts unselected and must be chosen. Daily pickup sales use the server-recorded `completedAt` date in the staff browser's local timezone and count $5 per cup after staff marks it picked up.
 
 - 2026-12-19 — Staff settings and weekly schedules persist in Netlify Blobs or local data/operations.json. Demo records use separate stores. Weekly order IDs are deterministic per schedule and date; deleting delivered history leaves a minimal marker to prevent regeneration. Deleting history removes its sales from earnings.
+
+- 2026-12-19 — Conditional creamer and sweetener fieldsets use the shared option-reveal CSS animation, with the global reduced-motion rule respected.

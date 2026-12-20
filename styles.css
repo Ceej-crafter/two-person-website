@@ -135,6 +135,7 @@ a { color: inherit; }
 .radio-dot { position: relative; width: 15px; height: 15px; flex: 0 0 15px; margin-left: auto; border: 1px solid #8d8176; border-radius: 50%; }
 .selected .radio-dot::after { position: absolute; inset: 3px; border-radius: 50%; background: var(--ink); content: ''; }
 .cream-group { margin-top: 22px; }
+#milk-group:not([hidden]), #sweet-group:not([hidden]) { animation: option-reveal 220ms cubic-bezier(.22, 1, .36, 1) both; }
 .cream-options { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .sweet-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .sweet-options .cream-option { padding: 6px; text-align: center; }
@@ -331,6 +332,7 @@ dialog::backdrop { background: rgba(48, 35, 27, .38); }
 .staff-order.is-new-arrival { animation: arrival-highlight 650ms ease both; }
 .staff-order.is-complete-pulse { animation: complete-settle 420ms ease both; }
 @keyframes page-arrive { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes option-reveal { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes check-pop { 0% { opacity: 0; transform: scale(.75); } 65% { transform: scale(1.1); } 100% { opacity: 1; transform: scale(1); } }
 @keyframes error-shake { 0%, 100% { transform: translateX(0); } 24% { transform: translateX(-4px); } 52% { transform: translateX(3px); } 78% { transform: translateX(-1px); } }
 @keyframes arrival-highlight { 0% { background: #edf0e9; } 100% { background: var(--surface); } }
