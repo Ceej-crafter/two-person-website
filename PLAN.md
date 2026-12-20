@@ -13,6 +13,18 @@ Statuses: ready | in progress | done | blocked.
 
 ## Tasks
 
+### Task: Add staff feedback summaries with an AI API
+- Status: ready
+- Owner:
+- Files: staff feedback tab and a future summary endpoint
+- Done when: staff can request a summary of collected feedback using a configured AI provider. Choose the provider and summary scope before implementation.
+
+### Task: Fix the start-order link
+- Status: done
+- Owner: Codex
+- Files: index.html, styles.css
+- Result: the link targets the order panel even when the order form is closed.
+
 ### Task: Simplify feedback confirmation
 - Status: done
 - Owner: Codex

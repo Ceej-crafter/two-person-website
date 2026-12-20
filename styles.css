@@ -87,7 +87,8 @@ a { color: inherit; }
 .intro-order-link { display: inline-flex; align-items: center; gap: 8px; margin: -8px 0 22px; color: var(--hazelnut); font-size: 13px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
 .intro-order-link span { font-size: 17px; line-height: 1; transition: transform 160ms ease; }
 .intro-order-link:hover span { transform: translateY(3px); }
-#order-form { scroll-margin-top: 94px; }
+#order-panel { scroll-margin-top: 94px; }
+#order-panel:focus { outline: none; }
 .coffee-photo { margin: 0; }
 .coffee-photo img { display: block; width: 100%; height: auto; aspect-ratio: 1400 / 1867; border-radius: 5px; object-fit: cover; object-position: center; background: #e3d8ca; }
 .coffee-photo figcaption { margin-top: 7px; color: var(--muted); font-size: 10px; }

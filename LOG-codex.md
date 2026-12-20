@@ -56,3 +56,6 @@
 
 ## 2026-12-19
 - Added a minimal feedback confirmation with an animated checkmark and actions to order again or submit more feedback. Staff can see each submission.
+
+## 2026-12-19
+- Fixed the Start your order link to target the visible order panel. Recorded the requested AI feedback summary as a future task.
