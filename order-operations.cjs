@@ -162,7 +162,7 @@ async function handleOrders({ method, path, query, body }, store) {
     }
     const action = new RegExp('^/api/staff/orders/' + idPattern + '/(action|complete)$', 'i').exec(path);
     if (action && method === 'POST') {
-      const choice = action[2] === 'complete' ? 'delivered' : body.action;
+      const choice = action[2] === 'complete' || body.action === 'complete' ? 'delivered' : body.action;
       if (!['ready', 'delivered', 'paid', 'unpaid'].includes(choice)) return reply(400, { error: 'Choose an order action.' });
       const order = await scope.updateOrder(action[1], current => {
         const now = new Date().toISOString();

@@ -25,7 +25,6 @@ let staffPin = sessionStorage.getItem('grauer-grounds-staff-pin') || '';
 let refreshTimer = null;
 let previousArrivals = new Set();
 const newlyArrived = new Set();
-const justCompleted = new Set();
 
 function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
@@ -131,14 +130,6 @@ function renderSales(orders) {
   salesOrders.textContent = String(pickedUp.length);
   salesCups.textContent = String(cups);
   salesAverage.textContent = money.format(pickedUp.length ? total / pickedUp.length : 0);
-  const paid = orders.filter(order => {
-    if (!order.paidAt) return false;
-    const date = new Date(order.paidAt);
-    return salesPeriod === 'all' || (date >= start && date < end);
-  }).reduce((sum, order) => sum + orderAmount(order), 0);
-  const unpaid = pickedUp.filter(order => !order.paidAt).reduce((sum, order) => sum + orderAmount(order), 0);
-  document.querySelector('#sales-paid').textContent = money.format(paid);
-  document.querySelector('#sales-unpaid').textContent = money.format(unpaid);
   const formatDate = (date) => date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
   const lastDay = end && shiftDate(end, -1, 'day');
   salesCaption.textContent = salesPeriod === 'all' ? 'All time' :
@@ -188,7 +179,7 @@ function renderOrders(orders) {
   document.querySelector('#feedback-list').innerHTML = feedback.map(order =>
     `<article class="feedback-entry"><strong>${escapeHtml(order.name)} · ${order.feedback.rating}/5</strong><p>${escapeHtml(order.feedback.notes || 'No comments')}</p><small>${escapeHtml(new Date(order.feedback.submittedAt).toLocaleDateString())}</small></article>`
   ).join('') || '<p class="chart-empty">Feedback will appear here after pickup.</p>';
-  count.textContent = `${active.length} active ${active.length === 1 ? 'order' : 'orders'}${completed.length ? ` · ${completed.length} picked up` : ''}`;
+  count.textContent = `${active.length} active ${active.length === 1 ? 'order' : 'orders'}${completed.length ? ` · ${completed.length} completed` : ''}`;
 
   if (!ordered.length) {
     list.innerHTML = '<div class="empty-state"><strong>All caught up.</strong>New coffee orders will show up here.</div>';
@@ -202,16 +193,9 @@ function renderOrders(orders) {
     const minutesAway = pickupMinute(order.arrivalTime) - clock.minute;
     const today = orderDay(order) === clock.date;
     const overdue = orderDay(order) < clock.date || (today && minutesAway < 0);
-    const status = order.readyAt ? (arrived ? 'Ready · Here now' : 'Ready') : arrived ? 'Here now' : 'To prepare';
-    const primary = order.readyAt ? 'delivered' : 'ready';
-    const actions = [
-      !order.readyAt && ['ready', 'Mark ready'],
-      ['delivered', 'Mark delivered'],
-      order.paidAt ? ['unpaid', 'Mark unpaid'] : ['paid', 'Mark paid'],
-    ].filter(Boolean).map(([action, label]) =>
-      `<button class="complete-button ${next && action === primary ? 'pickup-primary' : ''}" type="button" data-order="${escapeHtml(order.id)}" data-action="${action}">${label}</button>`
-    ).join('');
-    const motionClass = newlyArrived.has(order.id) ? 'is-new-arrival' : justCompleted.has(order.id) ? 'is-complete-pulse' : '';
+    const status = arrived ? 'Here now' : 'Awaiting pickup';
+    const actions = `<button class="complete-button ${next ? 'pickup-primary' : ''}" type="button" data-order="${escapeHtml(order.id)}" data-action="complete">Complete order</button>`;
+    const motionClass = newlyArrived.has(order.id) ? 'is-new-arrival' : '';
     return `<article class="staff-order ${next ? 'is-next' : ''} ${arrived ? 'is-arrived' : ''} ${overdue ? 'is-overdue' : ''} ${motionClass}">
       <div class="pickup-heading">
         ${next ? '<p class="pickup-eyebrow">Next pickup</p>' : ''}
@@ -222,7 +206,7 @@ function renderOrders(orders) {
       <div class="order-coffee"><strong>${escapeHtml(coffeeLabel(order))}</strong>
         ${vehicle ? `<span>${escapeHtml(vehicle)}</span>` : ''}
         ${order.notes ? `<span>Notes: ${escapeHtml(order.notes)}</span>` : ''}
-        <span>${order.paidAt ? 'Paid' : 'Unpaid'} · $${order.totalPrice ?? order.quantity * 5}</span>
+        <span>$${order.totalPrice ?? order.quantity * 5}</span>
       </div>
       <div class="order-actions">${actions}</div>
     </article>`;
@@ -230,7 +214,6 @@ function renderOrders(orders) {
 
   list.querySelectorAll('[data-action]').forEach(button => button.addEventListener('click', () => updateOrder(button)));
   newlyArrived.clear();
-  justCompleted.clear();
 }
 
 async function loadOrders() {
@@ -263,9 +246,6 @@ async function loadOrders() {
 }
 
 async function updateOrder(button) {
-  const current = latestOrders.find(order => order.id === button.dataset.order);
-  const missing = current && button.dataset.action === 'ready' && GrauerSchedules.missing(current, staffFeatures.stock);
-  if (missing) return GrauerSchedules.notice(missing, button);
   button.disabled = true;
   const label = button.textContent;
   button.textContent = 'Saving…';
@@ -277,7 +257,7 @@ async function updateOrder(button) {
     });
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || 'Could not update that order.');
-    if (button.dataset.action === 'delivered') justCompleted.add(button.dataset.order);
+    if (result.order) renderOrders(latestOrders.map(order => order.id === result.order.id ? result.order : order));
     await loadOrders();
   } catch (updateError) {
     error.textContent = updateError.message;
@@ -423,20 +403,19 @@ function renderSlots(orders) {
     '<p class="chart-empty">No active cups due today.</p>';
 }
 
-const historyFields = ['search', 'date', 'cream', 'sweet', 'cups', 'payment', 'sort']
+const historyFields = ['search', 'date', 'cream', 'sweet', 'cups', 'sort']
   .map(name => document.querySelector('#history-' + name));
 const historyMore = document.querySelector('#history-more');
 let historyLimit = 25;
 
 function renderHistory() {
-  const [search, date, cream, sweet, cups, payment, sort] = historyFields.map(field => field.value);
+  const [search, date, cream, sweet, cups, sort] = historyFields.map(field => field.value);
   const term = search.trim().toLowerCase();
   const matches = latestOrders.filter(order => {
     const creamType = order.cream === 'none' ? 'none' : order.creamType || 'legacy';
     return (!term || [order.name, order.notes, order.vehicle, order.color].join(' ').toLowerCase().includes(term)) &&
       (!date || orderDay(order) === date) && (!cream || creamType === cream) &&
-      (!sweet || order.sweetener === sweet) && (!cups || Number(order.quantity) === Number(cups)) &&
-      (!payment || (payment === 'paid') === Boolean(order.paidAt));
+      (!sweet || order.sweetener === sweet) && (!cups || Number(order.quantity) === Number(cups));
   });
   matches.sort((a, b) => {
     if (sort === 'cups') return Number(b.quantity) - Number(a.quantity) || b.createdAt.localeCompare(a.createdAt);
@@ -449,10 +428,9 @@ function renderHistory() {
     '<article class="history-card"><h3>' + escapeHtml(order.name) + ' · ' + Number(order.quantity) +
     (Number(order.quantity) === 1 ? ' cup' : ' cups') + '</h3><p>' + escapeHtml(coffeeLabel(order)) +
     '</p><p>' + escapeHtml(orderDay(order)) + ' · ' + escapeHtml(order.arrivalTime || 'No pickup time') +
-    ' · ' + (order.status === 'complete' ? 'Delivered' : order.readyAt ? 'Ready' : 'Active') +
-    ' · ' + (order.paidAt ? 'Paid' : 'Unpaid') + ' · $' + orderAmount(order) + '</p>' +
+    ' · ' + (order.status === 'complete' ? 'Completed' : 'Active') + ' · $' + orderAmount(order) + '</p>' +
     (order.notes ? '<p>Notes: ' + escapeHtml(order.notes) + '</p>' : '') +
-    (order.status === 'complete' ? '<div class="order-actions"><button class="complete-button" type="button" data-order="' + escapeHtml(order.id) + '" data-action="' + (order.paidAt ? 'unpaid' : 'paid') + '">' + (order.paidAt ? 'Mark unpaid' : 'Mark paid') + '</button>' +
+    (order.status === 'complete' ? '<div class="order-actions">' +
       (staffFeatures.feedbackEnabled !== false ? '<a class="complete-button feedback-share" href="/?feedback=' + encodeURIComponent(order.id) + (order.demo ? '&amp;demo=1' : '') + '" target="_blank" rel="noopener">Feedback link</a>' : '') +
       '<button class="complete-button" type="button" data-delete-order="' + escapeHtml(order.id) + '">Delete from history</button></div>' : '') + '</article>'
   ).join('') || '<p class="chart-empty">No orders match these filters.</p>';
@@ -579,10 +557,8 @@ scheduleForm.addEventListener('submit', async event => {
 document.querySelector('#schedule-cancel').addEventListener('click', () => scheduleDialog.close());
 
 document.querySelector('#history-list').addEventListener('click', async event => {
-  const action = event.target.closest('[data-action]');
-  if (action) return updateOrder(action);
   const button = event.target.closest('[data-delete-order]');
-  if (!button || !confirm('Permanently delete this delivered order? Its sales will be removed from earnings.')) return;
+  if (!button || !confirm('Permanently delete this completed order? Its sales will be removed from earnings.')) return;
   try {
     await staffRequest('/api/staff/orders/' + button.dataset.deleteOrder, { method: 'DELETE' });
     await loadOrders();
@@ -590,11 +566,11 @@ document.querySelector('#history-list').addEventListener('click', async event =>
   } catch (error) { GrauerSchedules.notice(error.message, button); }
 });
 document.querySelector('#clear-history').addEventListener('click', async event => {
-  if (!confirm('Permanently delete all delivered orders in the current ' + (staffDemo ? 'demo' : 'live') + ' history? Their sales will be removed from earnings.')) return;
+  if (!confirm('Permanently delete all completed orders in the current ' + (staffDemo ? 'demo' : 'live') + ' history? Their sales will be removed from earnings.')) return;
   try {
     const result = await staffRequest('/api/staff/history', { method: 'DELETE' });
     await loadOrders();
-    GrauerSchedules.notice(result.deleted + ' delivered orders removed.');
+    GrauerSchedules.notice(result.deleted + ' completed orders removed.');
   } catch (error) { GrauerSchedules.notice(error.message, event.currentTarget); }
 });
 

@@ -47,3 +47,6 @@
 
 ## 2026-12-19
 - Simplified the staff pickup board with a highlighted next order. Moved slot totals into a collapsible section and kept delivered-order payment and feedback actions in history.
+
+## 2026-12-19
+- Simplified the staff board to one Complete order action. Removed payment controls and kept completed orders in history and earnings.

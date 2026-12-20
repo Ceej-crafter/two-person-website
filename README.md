@@ -11,8 +11,8 @@ order share the same recipe. Customers can save their receipt's feedback
 link and submit a rating after pickup.
 
 The staff page at `/staff` has tabs for pickups, history, earnings, feedback,
-weekly schedules and settings. Staff can mark readiness, delivery and payment
-separately. Ordering defaults to weekdays from midnight until 8:40 AM Pacific,
+weekly schedules and settings. Staff mark an order complete to remove it
+from the pickup board and include it in sales totals. Ordering defaults to weekdays from midnight until 8:40 AM Pacific,
 with pickup slots from 8:00–8:40 AM in five-minute steps. Staff can change
 default hours, override a date, or close ordering. The cutoff cannot exceed
 8:40 AM. Orders are not automatically capped per slot.
@@ -23,10 +23,10 @@ warning when selected. Weekly schedules support multiple weekdays and create ord
 automatically while service is open. Paused schedules and unavailable recipes
 are skipped. Changing a schedule leaves already-created orders unchanged. Customers can copy
 the management link to edit or pause without an account. Feedback links open
-a rating form after staff mark the order delivered.
+a rating form after staff mark the order complete.
 
 Demo orders and schedules are kept separate from live records. Deleting a
-delivered order removes it from history and earnings. Staff settings are saved
+completed order removes it from history and earnings. Staff settings are saved
 to the server and apply to other visitors after refresh.
 
 See [ROLLOUT-PLAN.md](ROLLOUT-PLAN.md) for the staff trial, two-week family

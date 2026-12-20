@@ -12,7 +12,7 @@ Keep the ordering link within the trial group during this phase.
 
 Invite a few willing families for two school weeks. Ask them to order on
 several mornings and leave a rating after pickup. Staff can open the order's
-feedback link from the Pickups tab after marking it delivered. Review the
+feedback link from Order history after marking it complete. Review the
 Feedback tab each afternoon. Use Order history to compare ratings with the
 saved roast, creamer, sweetener and cup count. Adjust the brew recipe or
 pickup process one change at a time and ask the same families what improved.
@@ -36,8 +36,7 @@ Offer the 8:00–8:40 AM slots in five-minute steps. The default cutoff is
 slot on the Pickups tab. Work backward from each pickup time using the brew,
 pour and handoff times measured in the staff trial. Begin the first batch
 roughly one measured brew cycle plus handoff time before its slot. Mark
-orders ready as cups are prepared, delivered when handed over, and paid when
-payment is actually received.
+each order complete when it has been handed over.
 
 Use one person for brewing and another for labeling and handoff when possible.
 Group matching recipes while keeping cups labeled for the correct order. If a

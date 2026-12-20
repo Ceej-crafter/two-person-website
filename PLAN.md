@@ -13,6 +13,12 @@ Statuses: ready | in progress | done | blocked.
 
 ## Tasks
 
+### Task: Simplify pickup completion
+- Status: done
+- Owner: Codex
+- Files: staff page, staff script and ordering API
+- Result: one Complete order action removes the order from pickups and retains it in history.
+
 ### Task: Simplify the pickup board
 - Status: done
 - Owner: Codex

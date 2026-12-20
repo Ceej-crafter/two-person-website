@@ -49,14 +49,13 @@
           <section class="daily-sales">
             <h2>Order history</h2>
             <p>Find past and current orders by their saved choices.</p>
-            <button id="clear-history" class="complete-button" type="button">Delete delivered history</button>
+            <button id="clear-history" class="complete-button" type="button">Delete completed history</button>
             <div class="history-filters">
               <label class="field-block"><span class="field-label">Search</span><input id="history-search" class="text-input" placeholder="Name or notes"></label>
               <label class="field-block"><span class="field-label">Pickup date</span><input id="history-date" class="text-input" type="date"></label>
               <label class="field-block"><span class="field-label">Creamer</span><select id="history-cream" class="text-input"><option value="">All</option><option value="dairy">Dairy</option><option value="oat">Oat</option><option value="none">None</option><option value="legacy">Older choices</option></select></label>
               <label class="field-block"><span class="field-label">Sweetener</span><select id="history-sweet" class="text-input"><option value="">All</option><option value="none">None</option><option value="cane">Raw cane sugar</option><option value="stevia">Stevia</option></select></label>
               <label class="field-block"><span class="field-label">Cups per order</span><select id="history-cups" class="text-input"><option value="">Any</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
-              <label class="field-block"><span class="field-label">Payment</span><select id="history-payment" class="text-input"><option value="">All</option><option value="paid">Paid</option><option value="unpaid">Unpaid</option></select></label>
               <label class="field-block"><span class="field-label">Sort by</span><select id="history-sort" class="text-input"><option value="recent">Newest order</option><option value="pickup">Pickup time</option><option value="cups">Most cups</option></select></label>
             </div>
           </section>
@@ -98,14 +97,12 @@
             <div><span>Orders</span><strong id="sales-orders">0</strong></div>
             <div><span>Cups</span><strong id="sales-cups">0</strong></div>
             <div><span>Avg. order</span><strong id="sales-average">$0.00</strong></div>
-            <div><span>Payments received</span><strong id="sales-paid">$0.00</strong></div>
-            <div><span>Unpaid pickups</span><strong id="sales-unpaid">$0.00</strong></div>
           </div>
           <div class="sales-details">
             <section><h3>Sales over time</h3><div id="sales-chart" class="sales-chart"></div></section>
             <section><h3>By roast</h3><div id="sales-roasts" class="sales-groups"></div><h3>By creamer</h3><div id="sales-milk" class="sales-groups"></div></section>
           </div>
-          <p class="sales-footnote">Picked-up sales use delivery time. Payments received use payment time. Unpaid pickups are delivered orders without a payment recorded.</p>
+          <p class="sales-footnote">Sales totals use completed orders and the price per cup.</p>
         </section>
         </section>
         <section id="panel-feedback" role="tabpanel" aria-labelledby="tab-feedback" hidden>
