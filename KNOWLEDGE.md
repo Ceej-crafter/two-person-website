@@ -5,6 +5,9 @@ Prune only with owner approval.
 
 ## Decisions
 
+- 2026-12-19 — All cups in an order share a recipe. The 10 oz serving in a 12 oz cup is described in the intro. Ordering is same-day, with a default 8:00 AM Pacific cutoff and staff-controlled closures.
+- 2026-12-19 — Readiness, delivery and payment are tracked separately. Feedback is tied to a delivered order through its receipt link. Standing orders remain a manual process described in ROLLOUT-PLAN.md.
+
 - 2026-12-19 — Netlify Functions serves the shared order API and Netlify Blobs stores one record per order across deploys. The local Node server keeps its separate file storage.
 
 - 2026-12-19 — Cream amounts use three ascending bars. Regular or almond milk is required for nonzero amounts; older orders without a milk type remain readable.

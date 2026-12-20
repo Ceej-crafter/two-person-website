@@ -5,11 +5,19 @@ memory that persists across sessions, people, and different AI tools.
 
 ## Current site: Grauer Grounds
 
-The root page is the coffee pickup ordering app. Parents can choose roast and
-cream, set a typical arrival time between 8:10 and 8:40 AM, add notes, and place
-an order at $5 per cup. Staff use `/staff` to see orders and daily picked-up
-sales. Daily sales count each order marked picked up at $5 per cup; the app does
-not take payment.
+The customer page takes $5 coffee orders with a roast, dairy cream or oat
+creamer, sweetener, pickup time, vehicle details and notes. All cups in an
+order share the same recipe. Customers can save their receipt's feedback
+link and submit a rating after pickup.
+
+The staff page at `/staff` has tabs for pickups, order history, earnings,
+feedback and daily settings. Staff can mark readiness, delivery and payment
+separately. Ordering defaults to weekdays before 8:00 AM Pacific for that
+day's pickup. Staff can change the cutoff or close a date in Daily settings.
+Orders are not automatically capped per slot.
+
+See [ROLLOUT-PLAN.md](ROLLOUT-PLAN.md) for the staff trial, two-week family
+trial, regular service and pickup timing plan.
 
 For local use, run the Node server from this folder:
 

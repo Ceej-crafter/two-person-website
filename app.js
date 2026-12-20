@@ -2,59 +2,44 @@ const form = document.querySelector('#order-form');
 const formError = document.querySelector('#form-error');
 const successView = document.querySelector('#success-view');
 const arrivalSelect = document.querySelector('#arrival-time');
-const arrivedButton = document.querySelector('#arrived-button');
-const arrivalResult = document.querySelector('#arrival-result');
 const quantitySelect = document.querySelector('#quantity');
-const priceSummary = document.querySelector('#price-summary');
-const notesInput = document.querySelector('#notes');
-const notesCount = document.querySelector('#notes-count');
-const milkGroup = document.querySelector('#milk-group');
+const notice = document.querySelector('#ordering-notice');
+const feedbackView = document.querySelector('#feedback-view');
+const feedbackForm = document.querySelector('#feedback-form');
 let activeOrder = null;
 
-for (const time of ['8:10 AM', '8:15 AM', '8:20 AM', '8:25 AM', '8:30 AM', '8:35 AM', '8:40 AM']) {
-  const option = document.createElement('option');
-  option.value = time;
-  option.textContent = time;
-  arrivalSelect.append(option);
+function selected(name) {
+  return form.querySelector('input[name="' + name + '"]:checked')?.value;
 }
 
-function setSelectedCards() {
-  document.querySelectorAll('.choice-card, .cream-option').forEach((label) => {
-    const input = label.querySelector('input');
-    label.classList.toggle('selected', Boolean(input?.checked));
+function updateCards() {
+  form.querySelectorAll('.choice-card, .cream-option').forEach(label => {
+    label.classList.toggle('selected', Boolean(label.querySelector('input')?.checked));
   });
+  for (const [id, show] of [
+    ['milk-group', Boolean(selected('cream') && selected('cream') !== 'none')],
+    ['sweet-group', Boolean(selected('sweetener') && selected('sweetener') !== 'none')],
+  ]) {
+    const group = document.getElementById(id);
+    group.hidden = !show;
+    group.disabled = !show;
+    group.querySelector('input').required = show;
+    if (!show) group.querySelectorAll('input').forEach(input => { input.checked = false; });
+  }
 }
 
-function updateMilkChoice() {
-  const amount = form.querySelector('input[name="cream"]:checked')?.value;
-  const needsMilk = Boolean(amount && amount !== 'none');
-  milkGroup.hidden = !needsMilk;
-  milkGroup.disabled = !needsMilk;
-  milkGroup.querySelector('input').required = needsMilk;
-  if (!needsMilk) milkGroup.querySelectorAll('input').forEach((input) => { input.checked = false; });
-  setSelectedCards();
-}
-
-form.querySelectorAll('input[name="cream"]').forEach((input) => input.addEventListener('change', updateMilkChoice));
-updateMilkChoice();
-
-document.querySelectorAll('.choice-card input, .cream-option input').forEach((input) => {
-  input.addEventListener('change', setSelectedCards);
-});
-
-function escapeHtml(value) {
-  return String(value).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+function price() {
+  const total = Number(quantitySelect.value) * 5;
+  document.querySelector('#price-summary').textContent = '$5 per cup · Total $' + total;
+  form.querySelector('.primary-button span:first-child').textContent = 'Place order · $' + total;
 }
 
 function coffeeLabel(order) {
-  const cream = order.cream === 'none' ? 'no milk or cream' : `${order.cream} ${order.milk === 'almond' ? 'almond milk' : order.milk === 'regular' ? 'regular milk' : 'cream'}`;
-  return `${order.quantity} ${order.quantity === 1 ? 'cup' : 'cups'} · ${order.roast} roast · ${cream}`;
-}
-
-function updatePrice() {
-  const total = Number(quantitySelect.value) * 5;
-  priceSummary.textContent = `$5 per cup · Total $${total}`;
-  form.querySelector('.primary-button span:first-child').textContent = `Place order · $${total}`;
+  const cream = order.cream === 'none' ? 'No creamer' :
+    order.cream + ' ' + (order.creamType === 'oat' ? 'oat creamer' : 'dairy cream');
+  const sweet = order.sweetener === 'none' ? 'No sweetener' :
+    order.sweetAmount + ' ' + (order.sweetener === 'cane' ? 'raw cane sugar' : 'stevia');
+  return order.quantity + (order.quantity === 1 ? ' cup' : ' cups') + ' · ' + order.roast + ' roast · ' + cream + ' · ' + sweet;
 }
 
 function animateError(element) {
@@ -63,38 +48,73 @@ function animateError(element) {
   element.classList.add('error-pop');
 }
 
-quantitySelect.addEventListener('change', updatePrice);
-updatePrice();
-notesInput.addEventListener('input', () => {
-  notesCount.textContent = `${notesInput.value.length} / 300`;
-});
+async function loadAvailability() {
+  const submit = form.querySelector('button[type="submit"]');
+  try {
+    const response = await fetch('/api/availability', { cache: 'no-store' });
+    if (!response.ok) throw new Error();
+    const state = await response.json();
+    const previous = arrivalSelect.value;
+    arrivalSelect.replaceChildren(new Option('Choose a time', ''));
+    state.times.forEach(time => arrivalSelect.add(new Option(time, time)));
+    if (state.times.includes(previous)) arrivalSelect.value = previous;
+    notice.textContent = state.closed ? state.reason : 'Today’s orders close at ' + displayCutoff(state.cutoff) + '.';
+    notice.hidden = false;
+    notice.classList.toggle('is-closed', state.closed);
+    form.hidden = state.closed;
+    submit.disabled = state.closed;
+  } catch {
+    notice.textContent = 'Ordering is temporarily unavailable. Please try again shortly.';
+    notice.hidden = false;
+    notice.classList.add('is-closed');
+    form.hidden = true;
+    submit.disabled = true;
+  }
+}
 
-form.addEventListener('submit', async (event) => {
+function displayCutoff(value) {
+  const [hour, minute] = value.split(':').map(Number);
+  return (hour % 12 || 12) + ':' + String(minute).padStart(2, '0') + (hour < 12 ? ' AM' : ' PM');
+}
+
+form.addEventListener('change', updateCards);
+quantitySelect.addEventListener('change', price);
+document.querySelector('#notes').addEventListener('input', event => {
+  document.querySelector('#notes-count').textContent = event.target.value.length + ' / 300';
+});
+updateCards();
+price();
+
+form.addEventListener('submit', async event => {
   event.preventDefault();
   formError.hidden = true;
   const submit = form.querySelector('button[type="submit"]');
   submit.disabled = true;
   submit.querySelector('span:first-child').textContent = 'Sending order…';
-  const values = new FormData(form);
-  const details = Object.fromEntries(values.entries());
+  const details = Object.fromEntries(new FormData(form));
   details.quantity = Number(details.quantity);
-
+  details.sweetAmount = details.sweetener === 'none' ? 'none' : details.sweetAmount;
   try {
     const response = await fetch('/api/orders', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(details),
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(details),
     });
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || 'Your order could not be sent.');
     activeOrder = result.order;
     document.querySelector('#success-name').textContent = activeOrder.name;
     const vehicle = [activeOrder.color, activeOrder.vehicle].filter(Boolean).join(' ');
-    const time = activeOrder.arrivalTime ? `Usually arrives around ${escapeHtml(activeOrder.arrivalTime)}.` : '';
-    const price = activeOrder.totalPrice ?? activeOrder.quantity * 5;
-    const notes = activeOrder.notes ? `<br>Notes: ${escapeHtml(activeOrder.notes)}` : '';
-    document.querySelector('#order-summary').innerHTML = `<strong>Your coffee</strong><br>${escapeHtml(coffeeLabel(activeOrder))}<br>$5 per cup · Total $${price}${time ? `<br>${time}` : ''}${vehicle ? `<br>Looking for: ${escapeHtml(vehicle)}` : ''}${notes}`;
+    const summary = document.querySelector('#order-summary');
+    summary.replaceChildren();
+    for (const line of [coffeeLabel(activeOrder), 'Pickup ' + activeOrder.arrivalTime,
+      '$5 per cup · Total $' + activeOrder.totalPrice, vehicle && 'Vehicle: ' + vehicle,
+      activeOrder.notes && 'Notes: ' + activeOrder.notes].filter(Boolean)) {
+      const row = document.createElement('div');
+      row.textContent = line;
+      summary.append(row);
+    }
+    document.querySelector('#feedback-link').href = '/?feedback=' + encodeURIComponent(activeOrder.id);
     form.hidden = true;
+    notice.hidden = true;
     document.querySelector('.panel-heading').hidden = true;
     successView.hidden = false;
   } catch (error) {
@@ -103,45 +123,72 @@ form.addEventListener('submit', async (event) => {
     animateError(formError);
   } finally {
     submit.disabled = false;
-    updatePrice();
+    price();
   }
 });
 
-arrivedButton.addEventListener('click', async () => {
+document.querySelector('#arrived-button').addEventListener('click', async event => {
   if (!activeOrder) return;
-  arrivedButton.disabled = true;
-  arrivedButton.textContent = 'Sending…';
-  arrivalResult.hidden = true;
+  const button = event.currentTarget;
+  const result = document.querySelector('#arrival-result');
+  button.disabled = true;
+  result.hidden = true;
   try {
-    const response = await fetch(`/api/orders/${encodeURIComponent(activeOrder.id)}/arrived`, { method: 'POST' });
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.error || 'We couldn’t send that yet.');
-    arrivalResult.textContent = 'Thanks! The team has been notified you’re here.';
-    arrivalResult.classList.remove('is-error');
-    arrivalResult.hidden = false;
-    arrivedButton.textContent = 'Sent ✓';
-  } catch (error) {
-    arrivalResult.textContent = error.message || 'We couldn’t connect. Please try again.';
-    arrivalResult.hidden = false;
-    arrivalResult.classList.add('is-error');
-    animateError(arrivalResult);
-    arrivedButton.disabled = false;
-    arrivedButton.textContent = 'Try again';
+    const response = await fetch('/api/orders/' + encodeURIComponent(activeOrder.id) + '/arrived', { method: 'POST' });
+    if (!response.ok) throw new Error();
+    result.textContent = 'Thanks! The team has been notified you’re here.';
+    result.classList.remove('is-error');
+    button.textContent = 'Sent ✓';
+  } catch {
+    result.textContent = 'Couldn’t notify the team. Please try again.';
+    result.classList.add('is-error');
+    button.disabled = false;
   }
+  result.hidden = false;
 });
 
 document.querySelector('#new-order').addEventListener('click', () => {
   form.reset();
-  updateMilkChoice();
-  notesCount.textContent = '0 / 300';
-  form.hidden = false;
+  updateCards();
+  document.querySelector('#notes-count').textContent = '0 / 300';
   document.querySelector('.panel-heading').hidden = false;
   successView.hidden = true;
-  arrivalResult.hidden = true;
-  arrivalResult.classList.remove('is-error', 'error-pop');
-  arrivedButton.disabled = false;
-  arrivedButton.textContent = 'I’m here';
+  document.querySelector('#arrival-result').hidden = true;
+  document.querySelector('#arrived-button').disabled = false;
+  document.querySelector('#arrived-button').textContent = 'I’m here';
   activeOrder = null;
-  updatePrice();
+  price();
+  loadAvailability();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 });
+
+const feedbackId = new URLSearchParams(location.search).get('feedback');
+if (feedbackId) {
+  form.hidden = true;
+  document.querySelector('.panel-heading').hidden = true;
+  feedbackView.hidden = false;
+  feedbackForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    const result = document.querySelector('#feedback-result');
+    const button = feedbackForm.querySelector('button');
+    button.disabled = true;
+    try {
+      const response = await fetch('/api/orders/' + encodeURIComponent(feedbackId) + '/feedback', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(Object.fromEntries(new FormData(feedbackForm))),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Feedback could not be saved.');
+      result.textContent = 'Thanks! Your feedback has been saved.';
+      feedbackForm.reset();
+    } catch (error) {
+      result.textContent = error.message || 'Please try again.';
+    } finally {
+      result.hidden = false;
+      button.disabled = false;
+    }
+  });
+} else {
+  loadAvailability();
+  setInterval(() => { if (!activeOrder) loadAvailability(); }, 60000);
+}

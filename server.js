@@ -1,8 +1,7 @@
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
-const { randomUUID } = require('node:crypto');
-const { safeOrder } = require('./order-details.cjs');
+const { handleOrders } = require('./order-operations.cjs');
 
 const ROOT = __dirname;
 const PUBLIC = ROOT;
@@ -69,60 +68,46 @@ function requireStaff(req, res) {
   return true;
 }
 
-async function handleApi(req, res, url) {
-  if (req.method === 'POST' && url.pathname === '/api/orders') {
-    try {
-      const details = safeOrder(await readBody(req));
-      const order = {
-        id: randomUUID(),
-        ...details,
-        pricePerCup: 5,
-        totalPrice: details.quantity * 5,
-        status: 'ordered',
-        createdAt: new Date().toISOString(),
-        arrivedAt: null,
-        completedAt: null,
-      };
-      const orders = readOrders();
-      orders.unshift(order);
-      saveOrders(orders);
-      return sendJson(res, 201, { order });
-    } catch (error) {
-      return sendJson(res, 400, { error: error.message || 'Your order could not be saved.' });
-    }
-  }
-
-  const arrivalMatch = url.pathname.match(/^\/api\/orders\/([0-9a-f-]+)\/arrived$/i);
-  if (req.method === 'POST' && arrivalMatch) {
+const DAY_FILE = path.join(DATA_DIR, 'days.json');
+function readDays() {
+  return fs.existsSync(DAY_FILE) ? JSON.parse(fs.readFileSync(DAY_FILE, 'utf8')) : {};
+}
+const store = {
+  getOrder: id => readOrders().find(order => order.id === id) || null,
+  listOrders: () => readOrders(),
+  saveOrder: order => {
     const orders = readOrders();
-    const order = orders.find((item) => item.id === arrivalMatch[1]);
-    if (!order) return sendJson(res, 404, { error: 'We could not find that order.' });
-    if (order.status !== 'complete') {
-      order.status = 'arrived';
-      order.arrivedAt = new Date().toISOString();
-      saveOrders(orders);
-    }
-    return sendJson(res, 200, { order });
-  }
-
-  if (url.pathname === '/api/staff/orders' && req.method === 'GET') {
-    if (!requireStaff(req, res)) return;
-    return sendJson(res, 200, { orders: readOrders() });
-  }
-
-  const completeMatch = url.pathname.match(/^\/api\/staff\/orders\/([0-9a-f-]+)\/complete$/i);
-  if (req.method === 'POST' && completeMatch) {
-    if (!requireStaff(req, res)) return;
-    const orders = readOrders();
-    const order = orders.find((item) => item.id === completeMatch[1]);
-    if (!order) return sendJson(res, 404, { error: 'We could not find that order.' });
-    order.status = 'complete';
-    order.completedAt = new Date().toISOString();
+    const index = orders.findIndex(item => item.id === order.id);
+    if (index < 0) orders.unshift(order);
+    else orders[index] = order;
     saveOrders(orders);
-    return sendJson(res, 200, { order });
-  }
+  },
+  updateOrder: (id, change) => {
+    const orders = readOrders();
+    const order = orders.find(item => item.id === id);
+    if (!order) return null;
+    change(order);
+    saveOrders(orders);
+    return order;
+  },
+  getDay: date => readDays()[date] || null,
+  saveDay: day => {
+    const days = readDays();
+    days[day.date] = day;
+    fs.writeFileSync(DAY_FILE, JSON.stringify(days, null, 2));
+  },
+};
 
-  return sendJson(res, 404, { error: 'That endpoint was not found.' });
+async function handleApi(req, res, url) {
+  if (url.pathname.startsWith('/api/staff/') && !requireStaff(req, res)) return;
+  try {
+    const body = req.method === 'POST' && req.headers['content-type']?.includes('application/json')
+      ? await readBody(req) : {};
+    const result = await handleOrders({ method: req.method, path: url.pathname, query: url.searchParams, body }, store);
+    return sendJson(res, result.status, result.body);
+  } catch {
+    return sendJson(res, 500, { error: 'Could not save or load orders.' });
+  }
 }
 
 const publicFiles = {

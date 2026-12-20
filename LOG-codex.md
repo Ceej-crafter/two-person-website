@@ -1,5 +1,10 @@
 # Session log — Codex
 
+## 2026-12-19 — Daily coffee operations
+- Did: Added dairy and oat creamer, sweetener amounts, daily ordering controls, feedback, staff tabs and pickup cup counts. Moved staff sign in to the customer header. Wrote the three-phase rollout and pickup timing plan.
+- Checked: Public build, JavaScript syntax and Git whitespace checks passed. Live staff operation still depends on the existing Netlify staff configuration.
+- Next: Run the staff trial and measure brew and handoff times before inviting families.
+
 ## 2026-12-19 — Netlify preparation
 - Did: Added a Netlify build, order function, and persistent Blobs storage. Kept the local Node workflow available.
 - Checked: The public build completed and Node syntax checks passed. Live behavior still needs a linked Netlify project.

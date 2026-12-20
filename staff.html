@@ -23,13 +23,44 @@
       <a class="header-note" href="/">← Back to ordering</a>
     </header>
     <main class="staff-shell">
-      <div class="staff-intro"><div><p class="eyebrow">Good morning, team</p><h1>Pickup board</h1><p>Orders refresh automatically. Arrivals rise to the top.</p></div><span class="open-dot" aria-label="Live board"></span></div>
+      <div class="staff-intro"><div><p class="eyebrow">Good morning, team</p><h1>Pickup board</h1><p>Orders refresh automatically and are sorted by pickup time.</p></div><span class="open-dot" aria-label="Live board"></span></div>
       <form class="staff-gate" id="staff-form">
         <label class="field-block"><span class="field-label">Staff PIN</span><input class="text-input" id="staff-pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Enter staff PIN" required></label>
         <button type="submit">Open board</button>
       </form>
       <p class="staff-error" id="staff-error" role="alert" hidden></p>
       <section id="board" hidden>
+        <nav class="staff-tabs" role="tablist" aria-label="Staff sections">
+          <button id="tab-pickups" role="tab" aria-controls="panel-pickups" aria-selected="true" data-tab="pickups">Pickups</button>
+          <button id="tab-history" role="tab" aria-controls="panel-history" aria-selected="false" tabindex="-1" data-tab="history">Order history</button>
+          <button id="tab-earnings" role="tab" aria-controls="panel-earnings" aria-selected="false" tabindex="-1" data-tab="earnings">Earnings</button>
+          <button id="tab-feedback" role="tab" aria-controls="panel-feedback" aria-selected="false" tabindex="-1" data-tab="feedback">Feedback</button>
+          <button id="tab-settings" role="tab" aria-controls="panel-settings" aria-selected="false" tabindex="-1" data-tab="settings">Daily settings</button>
+        </nav>
+        <section id="panel-pickups" role="tabpanel" aria-labelledby="tab-pickups">
+          <section class="daily-sales slot-summary"><h2>Today’s pickup slots</h2><p>Active orders and cups due at each time.</p><div id="slot-list" class="slot-list"></div></section>
+        <div class="board-tools"><p id="order-count">Loading orders…</p><span class="refresh-status" id="refresh-status">Connecting…</span></div>
+        <div class="order-list" id="order-list"></div>
+        </section>
+        <section id="panel-history" role="tabpanel" aria-labelledby="tab-history" hidden>
+          <section class="daily-sales">
+            <h2>Order history</h2>
+            <p>Find past and current orders by their saved choices.</p>
+            <div class="history-filters">
+              <label class="field-block"><span class="field-label">Search</span><input id="history-search" class="text-input" placeholder="Name or notes"></label>
+              <label class="field-block"><span class="field-label">Pickup date</span><input id="history-date" class="text-input" type="date"></label>
+              <label class="field-block"><span class="field-label">Creamer</span><select id="history-cream" class="text-input"><option value="">All</option><option value="dairy">Dairy</option><option value="oat">Oat</option><option value="none">None</option><option value="legacy">Older choices</option></select></label>
+              <label class="field-block"><span class="field-label">Sweetener</span><select id="history-sweet" class="text-input"><option value="">All</option><option value="none">None</option><option value="cane">Raw cane sugar</option><option value="stevia">Stevia</option></select></label>
+              <label class="field-block"><span class="field-label">Cups per order</span><select id="history-cups" class="text-input"><option value="">Any</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+              <label class="field-block"><span class="field-label">Payment</span><select id="history-payment" class="text-input"><option value="">All</option><option value="paid">Paid</option><option value="unpaid">Unpaid</option></select></label>
+              <label class="field-block"><span class="field-label">Sort by</span><select id="history-sort" class="text-input"><option value="recent">Newest order</option><option value="pickup">Pickup time</option><option value="cups">Most cups</option></select></label>
+            </div>
+          </section>
+          <p id="history-count" class="sales-caption"></p>
+          <div id="history-list" class="order-list"></div>
+          <button id="history-more" class="complete-button" type="button" hidden>Show more</button>
+        </section>
+        <section id="panel-earnings" role="tabpanel" aria-labelledby="tab-earnings" hidden>
         <section class="daily-sales" aria-label="Earnings tracker">
           <div class="daily-sales-top">
             <div><p class="eyebrow">Picked-up sales</p><h2 id="sales-total">$0.00</h2><p class="sales-caption" id="sales-caption">Today</p></div>
@@ -50,15 +81,36 @@
             <div><span>Orders</span><strong id="sales-orders">0</strong></div>
             <div><span>Cups</span><strong id="sales-cups">0</strong></div>
             <div><span>Avg. order</span><strong id="sales-average">$0.00</strong></div>
+            <div><span>Payments received</span><strong id="sales-paid">$0.00</strong></div>
+            <div><span>Unpaid pickups</span><strong id="sales-unpaid">$0.00</strong></div>
           </div>
           <div class="sales-details">
             <section><h3>Sales over time</h3><div id="sales-chart" class="sales-chart"></div></section>
-            <section><h3>By roast</h3><div id="sales-roasts" class="sales-groups"></div><h3>By milk choice</h3><div id="sales-milk" class="sales-groups"></div></section>
+            <section><h3>By roast</h3><div id="sales-roasts" class="sales-groups"></div><h3>By creamer</h3><div id="sales-milk" class="sales-groups"></div></section>
           </div>
-          <p class="sales-footnote">Totals use orders marked picked up. Payment is collected separately.</p>
+          <p class="sales-footnote">Picked-up sales use delivery time. Payments received use payment time. Unpaid pickups are delivered orders without a payment recorded.</p>
         </section>
-        <div class="board-tools"><p id="order-count">Loading orders…</p><span class="refresh-status" id="refresh-status">Connecting…</span></div>
-        <div class="order-list" id="order-list"></div>
+        </section>
+        <section id="panel-feedback" role="tabpanel" aria-labelledby="tab-feedback" hidden>
+        <section class="daily-sales feedback-board" aria-labelledby="feedback-title">
+          <h2 id="feedback-title">Cup feedback</h2>
+          <div id="feedback-list"></div>
+        </section>
+        </section>
+        <section id="panel-settings" role="tabpanel" aria-labelledby="tab-settings" hidden>
+        <section class="daily-sales" aria-labelledby="day-title">
+          <h2 id="day-title">Daily ordering</h2>
+          <p>Manage the cutoff or close ordering for a school day. Times are Pacific.</p>
+          <form id="day-form" class="day-form">
+            <label class="field-block"><span class="field-label">School date</span><input class="text-input" id="day-date" type="date" required></label>
+            <label class="field-block"><span class="field-label">Order cutoff</span><input class="text-input" id="day-cutoff" type="time" max="08:35" required></label>
+            <label class="closed-check"><input id="day-closed" type="checkbox"> Close ordering for this date</label>
+            <label class="field-block day-message"><span class="field-label">Message when closed</span><input class="text-input" id="day-message" maxlength="160" placeholder="Ordering is closed today."></label>
+            <button class="complete-button" type="submit">Save daily settings</button>
+          </form>
+          <p id="day-result" role="status" hidden></p>
+        </section>
+        </section>
       </section>
     </main>
     <footer class="site-footer"><span>Grauer Grounds</span><span>Staff pickup board</span><a href="/">Customer order page</a></footer>

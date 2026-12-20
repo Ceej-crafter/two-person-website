@@ -21,6 +21,11 @@ Statuses: ready | in progress | done | blocked.
 
 ## Done
 
+### 2026-12-19 — Add daily coffee operations and feedback
+- Status: done
+- Owner: Codex
+- Result: added shared recipe choices, daily cutoffs, feedback, staff tabs, pickup counts and separate delivery and payment tracking. Added a phased rollout plan.
+
 ### 2026-12-19 — Add milk choices and period-based pickup sales
 - Status: done
 - Owner: Codex

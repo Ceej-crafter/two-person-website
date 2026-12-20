@@ -20,14 +20,17 @@
         </span>
         <span class="brand-copy"><span class="brand-title">Grauer Grounds</span><span class="brand-small">CONVENIENT COFFEE</span></span>
       </a>
-      <div class="header-note">DROP-OFF LINE <span aria-hidden="true">·</span> PAY AT PICKUP</div>
+      <div class="header-actions">
+        <div class="header-note">DROP-OFF LINE <span aria-hidden="true">·</span> PAY AT PICKUP</div>
+        <a class="staff-link" href="/staff">Staff sign in</a>
+      </div>
     </header>
 
     <main class="page-shell">
       <section class="intro" aria-labelledby="page-title">
         <p class="eyebrow">Made for school drop-off</p>
         <h1 id="page-title">Convenient<br><em>Coffee.</em></h1>
-        <p class="intro-copy">Place your order ahead and we’ll bring it to you in the drop-off line. Each cup is brewed by pour-over, with your choice of roast and cream.</p>
+        <p class="intro-copy">Place your order ahead and we’ll bring it to you in the drop-off line. Each 12 oz cup holds 10 oz of coffee, brewed with a Hario V60 pour-over.</p>
         <div class="welcome-note">
           <p><strong>$5 per cup</strong><span>Pay when you pick it up.</span></p>
         </div>
@@ -40,6 +43,7 @@
 
       <section class="order-panel" aria-labelledby="order-title">
         <div class="panel-heading"><h2 id="order-title">Your order</h2><p>$5 each</p></div>
+        <p class="ordering-notice" id="ordering-notice" role="status" hidden></p>
         <form id="order-form">
           <label class="field-label" for="name">Name <span class="required">*</span></label>
           <input class="text-input" id="name" name="name" maxlength="50" autocomplete="name" placeholder="Name for pickup" required>
@@ -53,7 +57,7 @@
           </fieldset>
 
           <fieldset class="choice-group cream-group">
-            <legend class="field-label">How much milk or cream?</legend>
+            <legend class="field-label">How much creamer?</legend>
             <div class="cream-options">
               <label class="cream-option"><input type="radio" name="cream" value="none" required><span class="cream-level level-0" aria-hidden="true"><i></i><i></i><i></i></span><span>None</span></label>
               <label class="cream-option"><input type="radio" name="cream" value="light"><span class="cream-level level-1" aria-hidden="true"><i></i><i></i><i></i></span><span>Light</span></label>
@@ -63,16 +67,33 @@
           </fieldset>
 
           <fieldset class="choice-group" id="milk-group" hidden disabled>
-            <legend class="field-label">Milk type</legend>
+            <legend class="field-label">Creamer type</legend>
             <div class="choice-grid">
-              <label class="choice-card"><input type="radio" name="milk" value="regular"><span><strong>Regular milk</strong><small> Dairy</small></span><span class="radio-dot"></span></label>
-              <label class="choice-card"><input type="radio" name="milk" value="almond"><span><strong>Almond milk</strong><small> Plant based</small></span><span class="radio-dot"></span></label>
+              <label class="choice-card"><input type="radio" name="creamType" value="dairy"><span><strong>Dairy cream</strong><small>Regular cream</small></span><span class="radio-dot"></span></label>
+              <label class="choice-card"><input type="radio" name="creamType" value="oat"><span><strong>Oat creamer</strong><small>Plant based</small></span><span class="radio-dot"></span></label>
+            </div>
+          </fieldset>
+
+          <fieldset class="choice-group">
+            <legend class="field-label">Sweetener</legend>
+            <div class="sweet-options">
+              <label class="cream-option"><input type="radio" name="sweetener" value="none" checked><span>None</span></label>
+              <label class="cream-option"><input type="radio" name="sweetener" value="cane"><span>Raw cane sugar</span></label>
+              <label class="cream-option"><input type="radio" name="sweetener" value="stevia"><span>Stevia</span></label>
+            </div>
+          </fieldset>
+          <fieldset class="choice-group" id="sweet-group" hidden disabled>
+            <legend class="field-label">Sweetener amount</legend>
+            <div class="cream-options">
+              <label class="cream-option"><input type="radio" name="sweetAmount" value="light"><span class="cream-level level-1" aria-hidden="true"><i></i><i></i><i></i></span><span>Light</span></label>
+              <label class="cream-option"><input type="radio" name="sweetAmount" value="medium"><span class="cream-level level-2" aria-hidden="true"><i></i><i></i><i></i></span><span>Medium</span></label>
+              <label class="cream-option"><input type="radio" name="sweetAmount" value="heavy"><span class="cream-level level-3" aria-hidden="true"><i></i><i></i><i></i></span><span>Heavy</span></label>
             </div>
           </fieldset>
 
           <div class="field-row arrival-row">
-            <label class="field-block"><span class="field-label">Typical arrival time</span>
-              <span class="select-wrap"><select name="arrivalTime" id="arrival-time"><option value="">Choose a time</option></select></span>
+            <label class="field-block"><span class="field-label">Pickup time</span>
+              <span class="select-wrap"><select name="arrivalTime" id="arrival-time" required><option value="">Choose a time</option></select></span>
             </label>
             <label class="field-block"><span class="field-label">Cups</span>
               <span class="select-wrap"><select name="quantity" id="quantity" aria-label="Number of cups"><option value="1">1 cup</option><option value="2">2 cups</option><option value="3">3 cups</option><option value="4">4 cups</option></select></span>
@@ -108,6 +129,8 @@
           <h2>You’re all set, <span id="success-name"></span>.</h2>
           <p class="success-copy">We’ve sent your order to the counter. Pay when you pick it up.</p>
           <div class="order-summary" id="order-summary"></div>
+          <p><a id="feedback-link" class="text-button" href="#">Save your feedback link</a></p>
+          <p class="form-footnote">Our promise is to make your perfect cup. Come back after pickup and tell us how we did.</p>
           <div class="arrival-callout" id="arrival-callout">
             <div><strong>Here already?</strong><span>Give us a heads-up and we’ll see you on the staff board.</span></div>
             <button class="arrival-button" id="arrived-button" type="button">I’m here</button>
@@ -115,9 +138,22 @@
           <p class="arrival-result" id="arrival-result" role="status" hidden></p>
           <button class="text-button" id="new-order" type="button">Place another order</button>
         </section>
+        <section id="feedback-view" hidden>
+          <p class="eyebrow">After pickup</p>
+          <h2>Did we make your perfect cup?</h2>
+          <p>Tell us how your coffee turned out. We’ll use your feedback to improve your next cup.</p>
+          <form id="feedback-form">
+            <label class="field-block"><span class="field-label">Your rating</span>
+              <span class="select-wrap"><select name="rating" required><option value="">Choose a rating</option><option value="5">5 · Perfect</option><option value="4">4 · Very good</option><option value="3">3 · Good</option><option value="2">2 · Could improve</option><option value="1">1 · Needs work</option></select></span>
+            </label>
+            <label class="field-block notes-label"><span class="field-label">What could we adjust?</span><textarea class="text-input notes-input" name="notes" maxlength="500" rows="3" placeholder="Taste, temperature, or anything else"></textarea></label>
+            <p id="feedback-result" role="status" hidden></p>
+            <button class="primary-button" type="submit">Send feedback</button>
+          </form>
+        </section>
       </section>
     </main>
 
-    <footer class="site-footer"><span>Grauer Grounds</span><span>Questions? Ask us at pickup.</span><a href="/staff">Staff sign in</a></footer>
+    <footer class="site-footer"><span>Grauer Grounds</span><span>Questions? Ask us at pickup.</span></footer>
   </body>
 </html>
