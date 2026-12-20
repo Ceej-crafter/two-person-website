@@ -41,3 +41,6 @@
 
 ## 2026-12-19
 - Added weekday buttons for recurring schedules, numbered sweetener amounts and copyable feedback and management links. Improved the mobile schedule layout and retained out-of-stock styling.
+
+## 2026-12-19
+- Added a short explanation to the weekly-order button.

@@ -13,6 +13,12 @@ Statuses: ready | in progress | done | blocked.
 
 ## Tasks
 
+### Task: Explain weekly ordering near the button
+- Status: done
+- Owner: Codex
+- Files: index.html, styles.css
+- Result: added a short explanation of recurring pickups and the saved editing link.
+
 ### Task: Improve weekly day selection and ingredient controls
 - Status: done
 - Owner: Codex

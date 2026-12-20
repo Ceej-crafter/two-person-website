@@ -141,7 +141,9 @@ a { color: inherit; }
 .sweet-options .cream-option { padding: 6px; text-align: center; }
 .ordering-notice { padding: 11px 13px; border: 1px solid var(--rule); border-radius: 8px; color: var(--muted); font-size: 13px; }
 .ordering-notice.is-closed { border-color: #d6a799; color: var(--error); background: #f5e9e5; }
-.weekly-link { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; margin-top: 16px; padding: 0 13px; border: 1px solid var(--control-outline); border-radius: 8px; background: var(--surface); color: var(--hazelnut); font-weight: 700; font-size: 13px; }
+.weekly-link { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; margin-top: 16px; padding: 12px 13px; border: 1px solid var(--control-outline); border-radius: 8px; background: var(--surface); color: var(--hazelnut); font-weight: 700; font-size: 13px; text-align: left; }
+.weekly-link-copy { display: grid; gap: 4px; }
+.weekly-link-copy small { color: var(--muted); font-size: 12px; font-weight: 400; line-height: 1.45; }
 #weekly-view h2 { font: 600 32px/1 var(--display); margin: 16px 0 8px; }
 #weekly-view > p, .feature-form p { color: var(--muted); font-size: 13px; line-height: 1.5; }
 .schedule-fields { margin-top: 14px; row-gap: 14px; }
